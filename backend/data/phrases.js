@@ -50,7 +50,7 @@ export const LANGUAGES = [
     code: 'te', name: 'Telugu', native: 'తెలుగు', speech: 'te-IN',
     spokenIn: 'Andhra Pradesh and Telangana',
     phrases: {
-      hello: ['నమస్కారం', 'namaskaaram'], thanks: ['ధన్యవాదాలు', 'dhanyavaadaalu'], yes: ['అవును', 'avunu'], no: ['కాదు', 'kaadu'],
+      hello: ['నమస్కారం', 'namaskaaram'], thanks: ['ధన్యవాదాలు', 'dhanyavaadaalu'], yes: ['అవును', 'avunu'], no: ['వద్దు / కాదు', 'vaddu (no thanks) / kaadu (it is not)'],
       sorry: ['క్షమించండి', 'kshaminchandi'], howMuch: ['ఇది ఎంత?', 'idi enta?'],
       expensive: ['చాలా ఖరీదు', 'chaala khareedu'], toilet: ['టాయిలెట్ ఎక్కడ ఉంది?', 'toilet ekkada undi?'],
       station: ['రైల్వే స్టేషన్ ఎక్కడ ఉంది?', 'railway station ekkada undi?'], water: ['నీళ్ళు', 'neellu'],
@@ -87,7 +87,7 @@ export const LANGUAGES = [
   },
   {
     code: 'bn', name: 'Bengali', native: 'বাংলা', speech: 'bn-IN',
-    spokenIn: 'West Bengal, including Darjeeling, and parts of the Andaman Islands',
+    spokenIn: 'West Bengal, including Kolkata, and parts of the Andaman Islands; widely understood in Darjeeling',
     phrases: {
       hello: ['নমস্কার', 'nomoshkar'], thanks: ['ধন্যবাদ', 'dhonnobad'], yes: ['হ্যাঁ', 'hyan'], no: ['না', 'na'],
       sorry: ['মাফ করবেন', 'maaf korben'], howMuch: ['এটার দাম কত?', 'etar dam koto?'],
@@ -132,7 +132,7 @@ export const LANGUAGES = [
       sorry: ['ਮਾਫ਼ ਕਰਨਾ', 'maaf karna'], howMuch: ['ਇਹ ਕਿੰਨੇ ਦਾ ਹੈ?', 'eh kinne da hai?'],
       expensive: ['ਬਹੁਤ ਮਹਿੰਗਾ ਹੈ', 'bahut mehnga hai'], toilet: ['ਟਾਇਲਟ ਕਿੱਥੇ ਹੈ?', 'toilet kitthe hai?'],
       station: ['ਰੇਲਵੇ ਸਟੇਸ਼ਨ ਕਿੱਥੇ ਹੈ?', 'railway station kitthe hai?'], water: ['ਪਾਣੀ', 'paani'],
-      lessSpicy: ['ਘੱਟ ਮਿਰਚ', 'ghatt mirch'], tasty: ['ਖਾਣਾ ਬਹੁਤ ਸੁਆਦ ਹੈ', 'khaana bahut suaad hai'],
+      lessSpicy: ['ਘੱਟ ਮਿਰਚ', 'ghatt mirch'], tasty: ['ਖਾਣਾ ਬਹੁਤ ਸੁਆਦੀ ਹੈ', 'khaana bahut suaadi hai'],
       notUnderstand: ['ਮੈਨੂੰ ਸਮਝ ਨਹੀਂ ਆਈ', 'mainu samajh nahin aayi'], help: ['ਕਿਰਪਾ ਕਰਕੇ ਮੇਰੀ ਮਦਦ ਕਰੋ', 'kirpa karke meri madad karo'],
       police: ['ਪੁਲਿਸ ਨੂੰ ਬੁਲਾਓ', 'police nu bulao'],
     },
@@ -143,7 +143,7 @@ export const LANGUAGES = [
 export const DESTINATION_LANGUAGES = {
   agra: ['hi'], jaipur: ['hi'], udaipur: ['hi'], varanasi: ['hi'], rishikesh: ['hi'], manali: ['hi'], delhi: ['hi'],
   'leh-ladakh': ['hi'], goa: ['mr', 'hi'], munnar: ['ml', 'ta'], alleppey: ['ml'], hampi: ['kn', 'te'], mysuru: ['kn'],
-  darjeeling: ['bn', 'hi'], andaman: ['hi', 'bn', 'ta'], mumbai: ['mr', 'hi', 'gu'], amritsar: ['pa', 'hi'], puducherry: ['ta'],
+  darjeeling: ['hi', 'bn'], andaman: ['hi', 'bn', 'ta'], mumbai: ['mr', 'hi', 'gu'], amritsar: ['pa', 'hi'], puducherry: ['ta'],
 };
 
 /** Local-language notes for places whose own language is not in the list above. */

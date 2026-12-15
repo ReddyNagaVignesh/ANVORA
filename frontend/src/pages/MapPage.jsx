@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Home, Maximize2, MapPin, Star } from 'lucide-react';
+import { Home, Maximize2, MapPin } from 'lucide-react';
 import { PageHeader, Alert, Spinner } from '../components/ui.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { api } from '../services/api.js';
@@ -39,7 +39,7 @@ function popupContent(p, onPlan) {
     img.loading = 'lazy';
     box.append(img);
   }
-  box.append(el('strong', null, p.name), el('span', 'atp-popup-meta', `${p.state} · ★ ${p.rating ?? '–'}`));
+  box.append(el('strong', null, p.name), el('span', 'atp-popup-meta', p.state));
   if (p.tagline) box.append(el('p', null, p.tagline));
   const btn = el('button', 'atp-popup-btn', `Plan a ${p.idealDays || 2}-day trip →`);
   btn.type = 'button';
@@ -189,9 +189,6 @@ export default function MapPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-ink-900 dark:text-white">{p.name}</span>
                         <span className="block truncate text-xs text-ink-500">{p.state}</span>
-                      </span>
-                      <span className="flex items-center gap-0.5 text-xs font-semibold text-ink-500">
-                        <Star className="size-3.5 fill-marigold-400 text-marigold-400" aria-hidden="true" /> {p.rating}
                       </span>
                     </button>
                   </li>

@@ -19,7 +19,7 @@ export default function DestinationCard({ destination: d, index = 0 }) {
         <h3 className="text-2xl leading-tight text-ink-900 dark:text-white">
           <span className="link-draw">{d.name}</span>
         </h3>
-        <span className="shrink-0 font-mono text-xs text-ink-500 dark:text-ink-400">{d.rating} / 5</span>
+        <span className="shrink-0 font-mono text-xs text-ink-500 dark:text-ink-400">{d.idealDays} days</span>
       </div>
       <p className="small-caps mt-1.5 text-xs text-ink-500 dark:text-ink-400">
         {d.state} · {d.categories.join(', ')}

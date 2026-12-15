@@ -12,10 +12,10 @@ export const HELPLINES = [
   { number: '1033', name: 'National highway emergency', detail: 'Accidents and breakdowns on national highways (NHAI).', group: 'travel' },
   { number: '1091', name: 'Women helpline (police)', detail: 'For women in distress or facing harassment.', group: 'people' },
   { number: '181', name: 'Women helpline', detail: 'Ministry of Women and Child Development, 24×7 support and referral.', group: 'people' },
-  { number: '1098', name: 'Childline', detail: 'For children in need of care or protection.', group: 'people' },
+  { number: '1098', name: 'Child Helpline', detail: 'Run by the Ministry of Women and Child Development, for children in need of care or protection.', group: 'people' },
   { number: '14567', name: 'Elderline', detail: 'Help and information for senior citizens.', group: 'people' },
   { number: '1930', name: 'Cyber crime', detail: 'Report online or UPI fraud immediately; also cybercrime.gov.in.', group: 'other' },
-  { number: '1078', name: 'Disaster helpline', detail: 'National Disaster Management Authority control room (floods, landslides, earthquakes).', group: 'other' },
+  { number: '1070', name: 'State disaster control room', detail: 'State emergency operations centre for floods, landslides and earthquakes; dial 1077 for the district control room, or 112.', group: 'other' },
 ];
 
 export const GENERAL_TIPS = [
@@ -35,10 +35,10 @@ export const DESTINATION_SAFETY = {
   manali: 'High passes such as Rohtang can close without notice in snow. Check the road status in the morning, and carry warm layers even in summer.',
   rishikesh: 'The Ganga is fast and cold even where it looks calm. Swim only at marked ghats, and raft only with licensed operators who give life jackets and helmets.',
   goa: 'The sea is rough from June to September and swimming is banned at many beaches then. Swim between lifeguard flags at other times.',
-  munnar: 'Heavy monsoon rain (June to August) can cause landslides on hill roads. Avoid driving after dark in that season.',
+  munnar: 'Heavy monsoon rain (June to September, with more rain in October and November) can cause landslides on hill roads. Avoid driving after dark in that season.',
   darjeeling: 'Monsoon landslides can block the roads from Siliguri. Leave a buffer day before onward flights or trains.',
   andaman: 'Saltwater crocodiles live in some creeks and mangroves. Obey warning signs and swim only at designated beaches.',
   varanasi: 'Ghat steps get slippery, especially near the river. Boats should carry life jackets; ask for them.',
   mumbai: 'Local trains are extremely crowded at rush hour (roughly 8–11 am and 5–9 pm). Keep phones and wallets in front pockets.',
-  delhi: 'Air quality is often very poor from November to January. Check the AQI and carry an N95 mask if you are sensitive.',
+  delhi: 'Air quality is often very poor from late October to January. Check the AQI and carry an N95 mask if you are sensitive.',
 };
