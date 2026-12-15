@@ -1,0 +1,32 @@
+import { userModel } from '../models/userModel.js';
+import { signToken } from '../middleware/auth.js';
+import { ApiError, asyncHandler } from '../utils/ApiError.js';
+
+const authResponse = (res, status, user) =>
+  res.status(status).json({ success: true, token: signToken(user), user });
+
+export const register = asyncHandler(async (req, res) => {
+  const { name, email, password } = req.body;
+  if (await userModel.emailExists(email)) throw ApiError.conflict('An account with this email already exists.');
+  const user = await userModel.create({ name, email, password });
+  authResponse(res, 201, user);
+});
+
+export const login = asyncHandler(async (req, res) => {
+  const user = await userModel.verifyCredentials(req.body.email, req.body.password);
+  if (!user) throw ApiError.unauthorized('Email or password is incorrect.');
+  authResponse(res, 200, user);
+});
+
+export const me = (req, res) => res.json({ success: true, user: req.user });
+
+export const updateProfile = asyncHandler(async (req, res) => {
+  const { name, homeCity, preferences = {} } = req.body;
+  const user = await userModel.update(req.user.id, {
+    name,
+    homeCity,
+    interests: preferences.interests,
+    travelStyle: preferences.travelStyle,
+  });
+  res.json({ success: true, user });
+});

@@ -1,0 +1,53 @@
+import 'dotenv/config';
+
+const isProd = process.env.NODE_ENV === 'production';
+
+if (isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith('change-me'))) {
+  throw new Error('JWT_SECRET must be set to a strong value in production.');
+}
+
+// Postgres schema that holds the app's tables. A dedicated schema keeps this app isolated from any
+// other tables in the same database (e.g. in "public"). Tests use their own schema too.
+const dbSchema = process.env.DB_SCHEMA || 'atp';
+if (!/^[a-z_][a-z0-9_]{0,62}$/.test(dbSchema)) {
+  throw new Error('DB_SCHEMA may only contain lowercase letters, digits and underscores.');
+}
+
+/** Reads a number from the environment, falling back when it is missing or out of range. */
+const num = (name, fallback, min, max) => {
+  const v = Number(process.env[name]);
+  return process.env[name] && Number.isFinite(v) && v >= min && v <= max ? v : fallback;
+};
+
+export const env = {
+  port: Number(process.env.PORT) || 5000,
+  nodeEnv: process.env.NODE_ENV || 'development',
+  isProd,
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  databaseUrl: process.env.DATABASE_URL || '',
+  dbSchema,
+  jwtSecret: process.env.JWT_SECRET || 'dev-only-insecure-secret',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
+  ai: {
+    provider: (process.env.AI_PROVIDER || 'demo').toLowerCase(),
+    anthropicKey: process.env.ANTHROPIC_API_KEY || '',
+    anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
+    geminiKey: process.env.GEMINI_API_KEY || '',
+    geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  },
+  map: {
+    // OpenStreetMap tiles are free; their usage policy requires the attribution below.
+    tileUrl: process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution:
+      process.env.MAP_ATTRIBUTION ||
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: num('MAP_MAX_ZOOM', 19, 1, 22),
+    // Saved "home" point on the map. Default: openstreetmap.org/#map=17/16.699798/81.056464
+    home: {
+      label: process.env.MAP_HOME_LABEL || 'Eluru, Andhra Pradesh',
+      lat: num('MAP_HOME_LAT', 16.699798, -90, 90),
+      lng: num('MAP_HOME_LNG', 81.056464, -180, 180),
+      zoom: num('MAP_HOME_ZOOM', 17, 1, 22),
+    },
+  },
+};

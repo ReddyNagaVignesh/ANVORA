@@ -1,0 +1,289 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Look and feel: a printed travel guidebook. Paper background, ink text, one terracotta accent,
+  thin rules instead of shadows, square-ish corners, a serif for headings and a mono for times and prices.
+  The colour names (lagoon, marigold, sand, ink) are kept so existing classes keep working.
+*/
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Newsreader', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* lagoon = indigo ink (primary) */
+  --color-lagoon-50: #eef1f7;
+  --color-lagoon-100: #dbe2ef;
+  --color-lagoon-200: #b7c4dd;
+  --color-lagoon-300: #8ea2c6;
+  --color-lagoon-400: #6680ad;
+  --color-lagoon-500: #4a6394;
+  --color-lagoon-600: #384e7a;
+  --color-lagoon-700: #2b3d63;
+  --color-lagoon-800: #22314f;
+  --color-lagoon-900: #1b2740;
+  --color-lagoon-950: #111a2b;
+
+  /* marigold = terracotta (the one accent) */
+  --color-marigold-50: #fcf2ee;
+  --color-marigold-100: #f8e1d7;
+  --color-marigold-200: #f0bfac;
+  --color-marigold-300: #e5967b;
+  --color-marigold-400: #d4704f;
+  --color-marigold-500: #bf5636;
+  --color-marigold-600: #a1442a;
+  --color-marigold-700: #7f3522;
+
+  /* sand = paper */
+  --color-sand-50: #f6f1e7;
+  --color-sand-100: #ede6d6;
+  --color-sand-200: #ddd3bd;
+  --color-sand-300: #c6b998;
+
+  /* ink = warm near-black neutrals */
+  --color-ink-50: #f5f4f1;
+  --color-ink-100: #e7e4dd;
+  --color-ink-200: #cdc8bd;
+  --color-ink-300: #a8a196;
+  --color-ink-400: #7f786d;
+  --color-ink-500: #5f594f;
+  --color-ink-600: #47423a;
+  --color-ink-700: #33302a;
+  --color-ink-800: #25221e;
+  --color-ink-900: #1a1815;
+  --color-ink-950: #11100e;
+
+  --radius-lg: 3px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+
+  --shadow-soft: none;
+  --shadow-lift: 0 8px 20px -10px rgb(26 24 21 / 0.35);
+
+  --animate-fade-up: none;
+  --animate-float: none;
+}
+
+@layer base {
+  body {
+    @apply bg-sand-50 text-ink-800 antialiased dark:bg-ink-950 dark:text-ink-100;
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; }
+  a { text-underline-offset: 3px; }
+  ::selection { @apply bg-marigold-200 text-ink-900; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-marigold-500; }
+}
+
+@utility container-page { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+
+@utility card {
+  @apply rounded-sm border border-sand-300 bg-[#fffdf8] dark:border-ink-700 dark:bg-ink-900;
+  }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2.5 text-sm font-medium transition-colors
+    duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+@utility btn-primary { @apply btn bg-ink-900 text-sand-50 hover:bg-lagoon-800 dark:bg-sand-100 dark:text-ink-950 dark:hover:bg-white; }
+@utility btn-accent { @apply btn bg-marigold-500 text-white hover:bg-marigold-600; }
+@utility btn-ghost { @apply btn text-ink-700 hover:bg-sand-100 dark:text-ink-200 dark:hover:bg-ink-800; }
+@utility btn-outline { @apply btn border border-ink-800 bg-transparent text-ink-900 hover:bg-ink-900 hover:text-sand-50 dark:border-ink-300 dark:text-ink-100 dark:hover:bg-sand-100 dark:hover:text-ink-950; }
+
+@utility input {
+  @apply w-full rounded-sm border border-sand-300 bg-[#fffdf8] px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-400
+    transition-colors focus:border-ink-800 focus:outline-none
+    dark:border-ink-600 dark:bg-ink-900 dark:text-ink-50 dark:placeholder:text-ink-400 dark:focus:border-ink-200;
+  }
+@utility input-error { @apply border-red-700 focus:border-red-800 dark:border-red-400; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-ink-700 dark:text-ink-200; }
+
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-sm transition-colors
+    border-sand-300 bg-transparent text-ink-600 hover:border-ink-700 hover:text-ink-900
+    dark:border-ink-600 dark:text-ink-200 dark:hover:border-ink-300 dark:hover:text-white;
+  }
+@utility chip-active { @apply border-ink-900 bg-ink-900 text-sand-50 hover:text-sand-50 dark:border-sand-100 dark:bg-sand-100 dark:text-ink-950 dark:hover:text-ink-950; }
+
+/* Small italic kicker above a heading, like a section name in a guidebook. */
+@utility eyebrow { @apply font-display text-base text-marigold-600 italic dark:text-marigold-300; }
+
+/* Thin rule used between sections. */
+@utility rule { @apply border-t border-ink-900/80 dark:border-ink-300/60; }
+
+/* ───────────── Scroll motion (only when <html class="motion">, see useScrollMotion) ───────────── */
+:root { --ease: cubic-bezier(0.19, 1, 0.22, 1); --ease-io: cubic-bezier(0.65, 0, 0.35, 1); }
+
+html.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease), transform 1.1s var(--ease);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+html.motion [data-reveal][data-in] { opacity: 1; transform: none; }
+html.motion [data-reveal='fade'] { transform: none; }
+html.motion [data-reveal='left'] { transform: translateX(-36px); }
+
+/* Curtain: the frame opens from the bottom while the photo settles from a slight zoom. */
+/* A paper-coloured panel lifts off the photo (the photo itself stays in layout so it can be detected on screen). */
+html.motion [data-reveal='wipe'] { opacity: 1; transform: none; position: relative; overflow: hidden; }
+html.motion [data-reveal='wipe']::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--color-sand-50);
+  transform-origin: top; transition: transform 1.3s var(--ease-io); transition-delay: calc(var(--d, 0) * 1ms);
+}
+.dark [data-reveal='wipe']::after { background: var(--color-ink-950); }
+.bg-sand-100 [data-reveal='wipe']::after { background: var(--color-sand-100); }
+html.motion [data-reveal='wipe'][data-in]::after { transform: scaleY(0); }
+html.motion [data-reveal='wipe'] img { scale: 1.18; transition: scale 1.8s var(--ease), transform 1.4s var(--ease), filter 0.8s var(--ease), opacity 0.3s; }
+html.motion [data-reveal='wipe'][data-in] img { scale: 1; }
+
+/* A rule that draws itself from the left. */
+html.motion [data-reveal='rule'] { opacity: 1; transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease-io); }
+html.motion [data-reveal='rule'][data-in] { transform: scaleX(1); }
+
+/* Headlines: each word rises out of its own line box. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.08em 0.12em 0; margin: 0 -0.08em -0.12em 0; }
+.w-in { display: inline-block; }
+html.motion [data-reveal='words'] { opacity: 1; transform: none; }
+html.motion [data-reveal='words'] .w-in { transform: translateY(110%) rotate(4deg); transform-origin: left bottom; transition: transform 1.1s var(--ease); transition-delay: calc(var(--i) * 75ms + var(--d, 0) * 1ms); }
+html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
+
+/* Gentle depth: set by JS as the page scrolls. */
+[data-parallax] { transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
+
+/* Reading progress bar under the header. */
+.scroll-progress { transform: scaleX(var(--scroll-progress, 0)); transform-origin: left; }
+
+/* ───────────── Hover ───────────── */
+
+/* Underline that draws in from the left and leaves to the right. */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px; background-position: right bottom; background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease);
+  padding-bottom: 2px;
+}
+.link-draw:hover, .link-draw.is-active, .group:hover .link-draw { background-size: 100% 1px; background-position: left bottom; }
+.link-draw.is-active { background-image: linear-gradient(var(--color-marigold-500), var(--color-marigold-500)); background-size: 100% 2px; }
+
+/* Arrow that nudges forward on hover. */
+.nudge svg, .nudge .arrow { display: inline-block; transition: transform 0.4s var(--ease); }
+.nudge:hover svg, .nudge:hover .arrow, .group:hover .nudge .arrow { transform: translateX(5px); }
+
+/* Print-style lift: the card shifts and leaves a hard offset shadow, like a sheet of paper. */
+.lift-print { transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease); }
+.lift-print:hover { transform: translate(-4px, -4px); box-shadow: 6px 6px 0 var(--color-ink-900); }
+.dark .lift-print:hover { box-shadow: 6px 6px 0 var(--color-marigold-500); }
+
+/* Photos start a touch faded, like old prints, and come to full colour and a slow zoom on hover. */
+.photo { overflow: hidden; }
+.photo img { filter: saturate(0.8) sepia(0.12); transition: transform 1.4s var(--ease), filter 0.8s var(--ease), opacity 0.3s; }
+.group:hover .photo img, .photo:hover img { transform: scale(1.06); filter: none; }
+
+/* Buttons: a terracotta fill sweeps in from the left. */
+.btn-primary, .btn-outline { position: relative; isolation: isolate; overflow: hidden; }
+.btn-primary::after, .btn-outline::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-marigold-500);
+  transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease);
+}
+.btn-primary:hover::after, .btn-outline:hover::after { transform: scaleX(1); transform-origin: left; }
+.btn-primary:hover, .btn-outline:hover { color: white; border-color: var(--color-marigold-500); }
+
+/* ───────────── Site-wide survey-map backdrop (TravelBackdrop.jsx) ───────────── */
+.travel-backdrop { color: var(--color-ink-900); }
+.dark .travel-backdrop { color: var(--color-sand-100); }
+.tb-grid { stroke: currentColor; opacity: 0.045; }
+.tb-contour { stroke: currentColor; opacity: 0.075; }
+.tb-rail { stroke: currentColor; opacity: 0.08; }
+.tb-route { stroke: var(--color-marigold-500); opacity: 0.35; }
+.tb-pin { fill: var(--color-marigold-500); opacity: 0.35; }
+.tb-plane { fill: var(--color-marigold-600); opacity: 0.55; }
+.tb-compass { stroke: currentColor; fill: currentColor; opacity: 0.08; }
+.tb-label { font-family: var(--font-mono); font-size: 10px; fill: currentColor; opacity: 0.35; letter-spacing: 0.05em; }
+.dark .tb-plane { fill: var(--color-marigold-300); }
+
+/* ───────────── Login: travel desk and boarding pass ───────────── */
+.desk { --mx: 0; --my: 0; perspective: 1200px; }
+.desk-title { transform: translate3d(calc(var(--mx) * -14px), calc(-50% + var(--my) * -14px), 0); transition: transform 0.6s var(--ease); }
+.postcard-parallax {
+  transform: translate3d(calc(var(--mx) * var(--depth) * 1px), calc(var(--my) * var(--depth) * 1px), 0)
+    rotateY(calc(var(--mx) * 10deg)) rotateX(calc(var(--my) * -10deg));
+  transition: transform 0.6s var(--ease);
+  z-index: 1;
+}
+.postcard-parallax:hover { z-index: 5; }
+.postcard-float { animation: postcard-float 8s ease-in-out infinite; transform: rotate(var(--rot)); }
+@keyframes postcard-float {
+  0%, 100% { transform: translateY(0) rotate(var(--rot)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--rot) * 0.6)); }
+}
+.postcard {
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.05), 0 14px 30px -14px rgb(26 24 21 / 0.45);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+  cursor: default;
+}
+.postcard:hover { transform: translateY(-10px) rotate(calc(var(--rot) * -1)) scale(1.06); box-shadow: 0 30px 50px -18px rgb(26 24 21 / 0.55); }
+.postcard .stamp { transform: rotate(8deg); }
+
+.boarding-pass { filter: drop-shadow(0 18px 30px rgb(26 24 21 / 0.18)); transition: transform 0.6s var(--ease); }
+.boarding-pass:hover { transform: rotate(-0.6deg) translateY(-3px); }
+/* Punched holes and dashed tear line between the pass and its stub. */
+.ticket-perforation::before { content: ''; position: absolute; left: 14px; right: 14px; top: 50%; border-top: 2px dashed var(--color-sand-300); }
+.ticket-perforation::after {
+  content: ''; position: absolute; inset: 0 -1px; pointer-events: none;
+  background: radial-gradient(circle at 0 50%, var(--color-sand-50) 9px, transparent 10px), radial-gradient(circle at 100% 50%, var(--color-sand-50) 9px, transparent 10px);
+}
+.dark .ticket-perforation::after { background: radial-gradient(circle at 0 50%, var(--color-ink-950) 9px, transparent 10px), radial-gradient(circle at 100% 50%, var(--color-ink-950) 9px, transparent 10px); }
+.barcode { background: repeating-linear-gradient(90deg, var(--color-ink-900) 0 2px, transparent 2px 4px, var(--color-ink-900) 4px 5px, transparent 5px 8px, var(--color-ink-900) 8px 11px, transparent 11px 12px); }
+.dark .barcode { background: repeating-linear-gradient(90deg, var(--color-ink-200) 0 2px, transparent 2px 4px, var(--color-ink-200) 4px 5px, transparent 5px 8px, var(--color-ink-200) 8px 11px, transparent 11px 12px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-float { animation: none; }
+  .desk-plane { display: none; }
+}
+
+/* ───────────── Type experiments ───────────── */
+.text-outline { -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px currentColor; }
+.text-outline-hover { transition: -webkit-text-fill-color 0.5s var(--ease); }
+.text-outline-hover:hover, .group:hover .text-outline-hover { -webkit-text-fill-color: currentColor; }
+.accent-italic { font-family: var(--font-display); font-style: italic; color: var(--color-marigold-600); }
+.dark .accent-italic { color: var(--color-marigold-300); }
+.drop-cap::first-letter {
+  float: left; font-family: var(--font-display); font-size: 4.4em; line-height: 0.78;
+  padding: 0.06em 0.12em 0 0; color: var(--color-marigold-600);
+}
+.small-caps { font-variant: all-small-caps; letter-spacing: 0.08em; }
+.vertical-label { writing-mode: vertical-rl; transform: rotate(180deg); }
+.numeral { font-family: var(--font-display); font-variant-numeric: oldstyle-nums; font-feature-settings: 'onum'; }
+
+/* Endless strip of words. */
+.marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 45s) linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-group { display: flex; flex-shrink: 0; align-items: center; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Interactive map: Leaflet popup and the saved "home" pin. */
+.leaflet-container { font-family: var(--font-sans); }
+.atp-popup { display: flex; flex-direction: column; gap: 0.25rem; width: 200px; }
+.atp-popup img { width: 100%; height: 96px; object-fit: cover; border-radius: 2px; margin-bottom: 0.25rem; }
+.atp-popup strong { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; color: var(--color-ink-900); }
+.atp-popup-meta { font-size: 0.75rem; color: var(--color-ink-500); }
+.atp-popup p { margin: 0.25rem 0 !important; font-size: 0.8rem; color: var(--color-ink-700); }
+.atp-popup-btn { margin-top: 0.25rem; border-radius: 2px; background: var(--color-ink-900); color: var(--color-sand-50); padding: 0.4rem 0.6rem; font-size: 0.8rem; cursor: pointer; text-align: left; }
+.atp-popup-btn:hover { background: var(--color-lagoon-800); }
+.atp-home-pin span { display: block; width: 18px; height: 18px; border-radius: 9999px; background: var(--color-marigold-500); border: 3px solid var(--color-sand-50); box-shadow: 0 0 0 1px var(--color-ink-900); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .marquee-track { animation: none; flex-wrap: wrap; }
+  [data-parallax] { transform: none; }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: white; color: black; }
+}

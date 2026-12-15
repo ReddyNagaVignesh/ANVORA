@@ -1,0 +1,12 @@
+{
+  // Tailwind CSS v4 uses its own at-rules (@theme, @utility, @apply, @custom-variant).
+  // VS Code's built-in CSS checker doesn't know them, so treat .css files as Tailwind CSS
+  // (needs the "Tailwind CSS IntelliSense" extension) and silence the unknown at-rule warning.
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "css.lint.unknownAtRules": "ignore",
+  "editor.quickSuggestions": {
+    "strings": "on"
+  }
+}
