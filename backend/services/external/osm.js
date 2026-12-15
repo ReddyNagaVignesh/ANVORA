@@ -31,6 +31,8 @@ export const KINDS = {
     // Kept to 20 km, without city parks or small memorials: a wider search is too slow for the public servers.
     radius: 20000,
     limit: 60,
+    // This search covers a wide area, so servers need longer to answer it.
+    timeoutMs: 42_000,
     filters: [
       '["tourism"~"^(viewpoint|attraction|picnic_site)$"]["name"]',
       '["natural"~"^(waterfall|peak|beach|cave_entrance|spring|hot_spring)$"]["name"]',
@@ -56,9 +58,9 @@ export function distanceKm(lat1, lng1, lat2, lng2) {
 }
 
 export function buildQuery(kind, lat, lng) {
-  const { radius, filters } = KINDS[kind];
+  const { radius, filters, timeoutMs = ENDPOINT_TIMEOUT_MS } = KINDS[kind];
   const parts = filters.map((f) => `nwr${f}(around:${radius},${lat},${lng});`).join('');
-  return `[out:json][timeout:20];(${parts});out center tags 400;`;
+  return `[out:json][timeout:${Math.floor(timeoutMs / 1000)}];(${parts});out center tags 400;`;
 }
 
 const pick = (t, ...keys) => keys.map((k) => t[k]).find(Boolean) || null;
@@ -140,14 +142,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * for a few seconds when they are busy (429, 504, "try again"), so if every server says no quickly,
  * it waits a moment and asks again, until about 45 seconds have gone by.
  */
-async function runOverpass(q) {
+async function runOverpass(q, maxTimeoutMs = ENDPOINT_TIMEOUT_MS) {
   const deadline = Date.now() + 48_000;
   const reasons = [];
   for (let round = 0; ; round++) {
     const left = deadline - Date.now();
     if (left < 4_000) break;
     try {
-      return await Promise.any(ENDPOINTS.map((url) => askOne(url, q, Math.min(ENDPOINT_TIMEOUT_MS, left))));
+      return await Promise.any(ENDPOINTS.map((url) => askOne(url, q, Math.min(maxTimeoutMs, left))));
     } catch (err) {
       reasons.push(...(err.errors || [err]).map((e) => e.message));
     }
@@ -164,7 +166,7 @@ export async function nearbyPlaces(destination, kind) {
   const { lat, lng } = destination.coordinates;
   try {
     const result = await cached(`osm:${kind}:${destination.slug}`, WEEK, async () => {
-      const elements = await runOverpass(buildQuery(kind, lat, lng));
+      const elements = await runOverpass(buildQuery(kind, lat, lng), KINDS[kind].timeoutMs);
       return normalizeElements(elements, { lat, lng, limit: KINDS[kind].limit });
     });
     return { places: result.data, fetchedAt: result.fetchedAt, stale: result.stale, radiusKm: KINDS[kind].radius / 1000 };
