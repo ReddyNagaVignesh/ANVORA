@@ -2,8 +2,8 @@ import 'dotenv/config';
 
 const isProd = process.env.NODE_ENV === 'production';
 
-if (isProd && (!process.env.JWT_SECRET || process.env.JWT_SECRET.startsWith('change-me'))) {
-  throw new Error('JWT_SECRET must be set to a strong value in production.');
+if (isProd && process.env.JWT_SECRET && process.env.JWT_SECRET.startsWith('change-me')) {
+  throw new Error('JWT_SECRET must be a strong value in production, or left unset so one is generated.');
 }
 
 // Postgres schema that holds the app's tables. A dedicated schema keeps this app isolated from any
@@ -24,12 +24,14 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
-  databaseUrl: process.env.DATABASE_URL || '',
+  // POSTGRES_URL is what the Supabase integration on Vercel sets (the pooled connection string).
+  databaseUrl: process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
   databaseSslCa: process.env.DATABASE_SSL_CA || '',
   // Serverless hosts run many small instances, so keep each one's pool small there (for example 2).
   dbPoolMax: Number.parseInt(process.env.DB_POOL_MAX || '10', 10),
   dbSchema,
-  jwtSecret: process.env.JWT_SECRET || 'dev-only-insecure-secret',
+  // In production with no JWT_SECRET, connectDB() loads (or creates) a random secret kept in the database.
+  jwtSecret: process.env.JWT_SECRET || (isProd ? '' : 'dev-only-insecure-secret'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   ai: {
     provider: (process.env.AI_PROVIDER || 'demo').toLowerCase(),

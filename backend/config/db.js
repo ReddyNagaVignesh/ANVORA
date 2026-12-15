@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ types.setTypeParser(1082, (v) => v);
 types.setTypeParser(1700, (v) => (v === null ? null : Number.parseFloat(v)));
 types.setTypeParser(20, (v) => (v === null ? null : Number.parseInt(v, 10)));
 
-export const MISSING_URL_HELP = `DATABASE_URL is not set.
+export const MISSING_URL_HELP = `DATABASE_URL (or POSTGRES_URL) is not set.
   1. Open your project at https://console.neon.tech
   2. Click Connect and copy the connection string (it starts with postgresql://).
   3. Paste it into backend/.env as DATABASE_URL=...`;
@@ -74,8 +75,26 @@ export async function connectDB(url = env.databaseUrl) {
 
   const { rows } = await pool.query('SELECT current_database() AS db, version() AS version');
   await migrate();
+  await loadJwtSecret();
   const host = new URL(url).hostname;
   console.log(`PostgreSQL connected: ${host} / ${rows[0].db} (schema "${env.dbSchema}")`);
+}
+
+/**
+ * With no JWT_SECRET set, use a random secret stored in the database, created on first start.
+ * Every server instance then signs and checks sign-in tokens with the same secret, and nobody has
+ * to make one up or copy it anywhere. The table sits in the app's own schema, which Supabase's
+ * public Data API does not expose.
+ */
+async function loadJwtSecret() {
+  if (env.jwtSecret) return;
+  await query(`CREATE TABLE IF NOT EXISTS ${tbl('app_secrets')} (name text PRIMARY KEY, value text NOT NULL)`);
+  await query(`REVOKE ALL ON ${tbl('app_secrets')} FROM PUBLIC`);
+  await query(`INSERT INTO ${tbl('app_secrets')} (name, value) VALUES ('jwt', $1) ON CONFLICT (name) DO NOTHING`, [
+    crypto.randomBytes(48).toString('base64url'),
+  ]);
+  const { rows } = await query(`SELECT value FROM ${tbl('app_secrets')} WHERE name = 'jwt'`);
+  env.jwtSecret = rows[0].value;
 }
 
 export async function disconnectDB() {
