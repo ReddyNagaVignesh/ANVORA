@@ -25,6 +25,7 @@ export const env = {
   isProd,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   databaseUrl: process.env.DATABASE_URL || '',
+  databaseSslCa: process.env.DATABASE_SSL_CA || '',
   dbSchema,
   jwtSecret: process.env.JWT_SECRET || 'dev-only-insecure-secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',

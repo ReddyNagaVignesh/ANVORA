@@ -1,0 +1,41 @@
+# Render Blueprint: the API and the website. The database lives on Supabase.
+# In Render: New > Blueprint, pick this repo, then fill in the values marked "sync: false".
+services:
+  - type: web
+    name: anvora-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL # Supabase > Connect > Session pooler connection string, with your DB password
+        sync: false
+      - key: DATABASE_SSL_CA # Supabase > Database settings > SSL configuration > Download certificate (paste its text)
+        sync: false
+      - key: DB_SCHEMA
+        value: atp
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_URL # the website's address, e.g. https://anvora-web.onrender.com
+        sync: false
+      - key: AI_PROVIDER
+        value: demo
+
+  - type: web
+    name: anvora-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL # the API's address plus /api, e.g. https://anvora-api.onrender.com/api
+        sync: false
+    routes:
+      # Send every page address to the React app, so refreshing a page doesn't show "not found".
+      - type: rewrite
+        source: /*
+        destination: /index.html

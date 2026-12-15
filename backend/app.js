@@ -14,6 +14,9 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 export function createApp() {
   const app = express();
 
+  // Behind a host's proxy (Render and the like), use the visitor's real IP for rate limits.
+  if (env.isProd) app.set('trust proxy', 1);
+
   app.use(helmet());
   app.use(cors({ origin: env.clientUrl.split(',').map((s) => s.trim()) }));
   app.use(express.json({ limit: '1mb' }));

@@ -39,10 +39,30 @@ export async function migrate() {
  */
 const withVerifiedSsl = (url) => url.replace(/([?&]sslmode=)(require|prefer|verify-ca)\b/, '$1verify-full');
 
+/**
+ * Hosts like Supabase sign their certificates with their own CA, which Node does not trust by default.
+ * Set DATABASE_SSL_CA to that CA certificate (the PEM text, or a path to the .crt file) and the
+ * connection is encrypted and fully verified against it.
+ */
+function readCa(value) {
+  if (!value) return '';
+  const text = value.includes('BEGIN CERTIFICATE') ? value : fs.readFileSync(value, 'utf8');
+  return text.replaceAll('\\n', '\n');
+}
+
+function poolSettings(url) {
+  const ca = readCa(env.databaseSslCa);
+  if (!ca) return { connectionString: withVerifiedSsl(url) };
+  // pg lets sslmode in the URL override the ssl option, so drop it and verify with the given CA.
+  const u = new URL(url);
+  u.searchParams.delete('sslmode');
+  return { connectionString: u.toString(), ssl: { ca, rejectUnauthorized: true } };
+}
+
 export async function connectDB(url = env.databaseUrl) {
   if (!url) throw new Error(MISSING_URL_HELP);
   pool = new Pool({
-    connectionString: withVerifiedSsl(url),
+    ...poolSettings(url),
     max: 10,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 15_000,
