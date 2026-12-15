@@ -26,6 +26,8 @@ export const env = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   databaseUrl: process.env.DATABASE_URL || '',
   databaseSslCa: process.env.DATABASE_SSL_CA || '',
+  // Serverless hosts run many small instances, so keep each one's pool small there (for example 2).
+  dbPoolMax: Number.parseInt(process.env.DB_POOL_MAX || '10', 10),
   dbSchema,
   jwtSecret: process.env.JWT_SECRET || 'dev-only-insecure-secret',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',

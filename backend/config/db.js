@@ -46,7 +46,10 @@ const withVerifiedSsl = (url) => url.replace(/([?&]sslmode=)(require|prefer|veri
  */
 function readCa(value) {
   if (!value) return '';
-  const text = value.includes('BEGIN CERTIFICATE') ? value : fs.readFileSync(value, 'utf8');
+  if (value.includes('BEGIN CERTIFICATE')) return value.replaceAll('\\n', '\n');
+  // A relative path is read from the backend folder, so it works whatever the working directory is.
+  const file = path.isAbsolute(value) ? value : path.join(here, '..', value);
+  const text = fs.readFileSync(file, 'utf8');
   return text.replaceAll('\\n', '\n');
 }
 
@@ -63,7 +66,7 @@ export async function connectDB(url = env.databaseUrl) {
   if (!url) throw new Error(MISSING_URL_HELP);
   pool = new Pool({
     ...poolSettings(url),
-    max: 10,
+    max: env.dbPoolMax,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 15_000,
   });
