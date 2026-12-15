@@ -117,12 +117,12 @@ export function normalizeElements(elements, { lat, lng, limit = 60 }) {
   return places.slice(0, limit);
 }
 
-async function askOne(url, q) {
+async function askOne(url, q, timeoutMs = ENDPOINT_TIMEOUT_MS) {
   const data = await fetchJson(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ data: q }).toString(),
-    timeoutMs: ENDPOINT_TIMEOUT_MS,
+    timeoutMs,
   });
   // Overpass reports a busy or timed-out query inside a 200 answer, in "remark".
   if (!Array.isArray(data?.elements)) throw new Error(`${new URL(url).hostname}: unexpected answer`);
@@ -140,16 +140,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * it waits a moment and asks again, until about 45 seconds have gone by.
  */
 async function runOverpass(q) {
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + 48_000;
   const reasons = [];
   for (let round = 0; ; round++) {
+    const left = deadline - Date.now();
+    if (left < 4_000) break;
     try {
-      return await Promise.any(ENDPOINTS.map((url) => askOne(url, q)));
+      return await Promise.any(ENDPOINTS.map((url) => askOne(url, q, Math.min(ENDPOINT_TIMEOUT_MS, left))));
     } catch (err) {
       reasons.push(...(err.errors || [err]).map((e) => e.message));
     }
-    const wait = Math.min(2_000 * 2 ** round, 8_000);
-    if (Date.now() + wait + ENDPOINT_TIMEOUT_MS > deadline) break;
+    const wait = Math.min(2_000 * (round + 1), 6_000);
+    if (Date.now() + wait + 4_000 > deadline) break;
     await sleep(wait);
   }
   throw new Error([...new Set(reasons)].join('; '));

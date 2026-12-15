@@ -31,6 +31,10 @@ export function DestinationSelect({ value, onChange, destinations, label = 'Dest
   );
 }
 
+// When the public map servers are busy, the page waits and asks again by itself instead of showing an error.
+const RETRY_DELAYS_MS = [4_000, 10_000, 20_000, 30_000];
+const isBusy = (e) => [0, 502, 503, 504].includes(e?.status);
+
 /** Loads a kind of real place (hotels, food, gems, safety) near a destination from the backend. */
 export function usePlaces(slug, kind) {
   const [state, setState] = useState({ data: null, loading: true, error: '' });
@@ -38,12 +42,29 @@ export function usePlaces(slug, kind) {
   useEffect(() => {
     if (!slug) return undefined;
     const ctrl = new AbortController();
+    let timer;
+    let tries = 0;
     setState({ data: null, loading: true, error: '' });
-    api.guide
-      .places(slug, kind, ctrl.signal)
-      .then((data) => setState({ data, loading: false, error: '' }))
-      .catch((e) => e.name !== 'AbortError' && setState({ data: null, loading: false, error: e.message }));
-    return () => ctrl.abort();
+    const load = () =>
+      api.guide
+        .places(slug, kind, ctrl.signal)
+        .then((data) => setState({ data, loading: false, error: '' }))
+        .catch((e) => {
+          if (e.name === 'AbortError') return;
+          if (isBusy(e) && tries < RETRY_DELAYS_MS.length) {
+            timer = setTimeout(load, RETRY_DELAYS_MS[tries++]);
+            return;
+          }
+          const error = isBusy(e)
+            ? 'OpenStreetMap, where this list comes from, is very busy right now. Please try again in a few minutes.'
+            : e.message;
+          setState({ data: null, loading: false, error });
+        });
+    load();
+    return () => {
+      ctrl.abort();
+      clearTimeout(timer);
+    };
   }, [slug, kind, attempt]);
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
@@ -62,7 +83,7 @@ export function FetchingPlaces({ what, where }) {
         <p className="mt-4 font-display text-2xl text-ink-900 dark:text-white">Looking up {what} in {where}…</p>
         <p className="mt-2 max-w-md text-sm text-ink-500 dark:text-ink-400">
           {slow
-            ? 'The first lookup for a place asks OpenStreetMap directly and can take up to a minute. After that it is saved and loads instantly.'
+            ? 'The first lookup for a place asks OpenStreetMap directly and can take a minute or two when its servers are busy. After that it is saved and loads instantly.'
             : 'Asking OpenStreetMap.'}
         </p>
       </div>
