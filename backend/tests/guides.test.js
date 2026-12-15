@@ -57,7 +57,7 @@ test('OSM parser keeps named places, de-duplicates, sorts by distance and reads 
 
 test('Overpass queries include every filter and the radius', () => {
   const q = buildQuery('gems', 15.33, 76.46);
-  assert.match(q, /around:25000,15.33,76.46/);
+  assert.match(q, /around:20000,15.33,76.46/);
   assert.match(q, /waterfall/);
   assert.match(q, /ruins/);
   assert.ok(Math.abs(distanceKm(28.61, 77.21, 27.18, 78.01) - 178) < 5, 'Delhi to Agra is about 178 km');

@@ -28,13 +28,13 @@ export const KINDS = {
     filters: ['["amenity"~"^(restaurant|cafe|fast_food|food_court|ice_cream)$"]["name"]'],
   },
   gems: {
-    // Kept to 25 km and without city parks: a wider search is too slow for the public servers.
-    radius: 25000,
+    // Kept to 20 km, without city parks or small memorials: a wider search is too slow for the public servers.
+    radius: 20000,
     limit: 60,
     filters: [
       '["tourism"~"^(viewpoint|attraction|picnic_site)$"]["name"]',
       '["natural"~"^(waterfall|peak|beach|cave_entrance|spring|hot_spring)$"]["name"]',
-      '["historic"~"^(ruins|archaeological_site|fort|castle|monument|memorial|city_gate)$"]["name"]',
+      '["historic"~"^(ruins|archaeological_site|fort|castle|monument|city_gate)$"]["name"]',
       '["leisure"~"^(nature_reserve|garden)$"]["name"]',
       '["water"="lake"]["name"]',
     ],
