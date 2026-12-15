@@ -10,8 +10,15 @@ export async function fetchJson(url, { timeoutMs = 30_000, ...opts } = {}) {
     headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', ...(opts.headers || {}) },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new Error(`${new URL(url).hostname} answered ${res.status}`);
-  return res.json();
+  const host = new URL(url).hostname;
+  if (!res.ok) throw new Error(`${host} answered ${res.status}`);
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Busy public servers often answer with an HTML or XML error page instead of JSON.
+    throw new Error(`${host} sent a non-JSON answer (${text.slice(0, 80).replace(/\s+/g, ' ')})`);
+  }
 }
 
 const inFlight = new Map();

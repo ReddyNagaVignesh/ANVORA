@@ -56,7 +56,7 @@ export async function forecast(destination) {
     return { ...data, fetchedAt, stale };
   } catch (err) {
     console.warn(`[weather] forecast for ${destination.slug} failed:`, err.message);
-    throw new ApiError(502, 'The weather service is not responding right now. Please try again shortly.');
+    throw new ApiError(503, 'The weather service is not responding right now. Please try again shortly.');
   }
 }
 
@@ -70,7 +70,7 @@ export async function lastYearByMonth(destination) {
     '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum';
   try {
     const { data } = await cached(`meteo:year:${year}:${destination.slug}`, MONTH, async () => {
-      const r = await fetchJson(url, { timeoutMs: 45_000 });
+      const r = await fetchJson(url, { timeoutMs: 20_000 });
       const months = Array.from({ length: 12 }, (_, m) => ({ month: m + 1, highs: [], lows: [], rain: 0, rainyDays: 0 }));
       r.daily.time.forEach((date, i) => {
         const m = months[Number(date.slice(5, 7)) - 1];

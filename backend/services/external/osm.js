@@ -3,7 +3,16 @@
 import { fetchJson, cached } from './cache.js';
 import { ApiError } from '../../utils/ApiError.js';
 
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+// Public Overpass servers. They are asked at the same time and the first good answer wins, because any
+// one of them can be busy, rate-limited or slow at a given moment.
+const ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+// Must stay well under the hosting platform's time limit for one request.
+const ENDPOINT_TIMEOUT_MS = 22_000;
 const WEEK = 7 * 24 * 3600 * 1000;
 
 /** What each kind looks for, and how far from the destination centre (metres). */
@@ -48,7 +57,7 @@ export function distanceKm(lat1, lng1, lat2, lng2) {
 export function buildQuery(kind, lat, lng) {
   const { radius, filters } = KINDS[kind];
   const parts = filters.map((f) => `nwr${f}(around:${radius},${lat},${lng});`).join('');
-  return `[out:json][timeout:50];(${parts});out center tags 400;`;
+  return `[out:json][timeout:20];(${parts});out center tags 400;`;
 }
 
 const pick = (t, ...keys) => keys.map((k) => t[k]).find(Boolean) || null;
@@ -108,23 +117,28 @@ export function normalizeElements(elements, { lat, lng, limit = 60 }) {
   return places.slice(0, limit);
 }
 
-async function runOverpass(q) {
-  let lastErr;
-  for (const url of ENDPOINTS) {
-    try {
-      const data = await fetchJson(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ data: q }).toString(),
-        timeoutMs: 60_000,
-      });
-      if (!Array.isArray(data.elements)) throw new Error('unexpected Overpass response');
-      return data.elements;
-    } catch (err) {
-      lastErr = err;
-    }
+async function askOne(url, q) {
+  const data = await fetchJson(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ data: q }).toString(),
+    timeoutMs: ENDPOINT_TIMEOUT_MS,
+  });
+  // Overpass reports a busy or timed-out query inside a 200 answer, in "remark".
+  if (!Array.isArray(data?.elements)) throw new Error(`${new URL(url).hostname}: unexpected answer`);
+  if (data.elements.length === 0 && /runtime error|timed out|rate_limited|out of memory/i.test(data.remark || '')) {
+    throw new Error(`${new URL(url).hostname}: ${data.remark}`);
   }
-  throw lastErr;
+  return data.elements;
+}
+
+async function runOverpass(q) {
+  try {
+    return await Promise.any(ENDPOINTS.map((url) => askOne(url, q)));
+  } catch (err) {
+    const reasons = (err.errors || [err]).map((e) => e.message).join('; ');
+    throw new Error(reasons);
+  }
 }
 
 /** Real places of one kind around a destination. Cached for a week. */
@@ -139,6 +153,6 @@ export async function nearbyPlaces(destination, kind) {
     return { places: result.data, fetchedAt: result.fetchedAt, stale: result.stale, radiusKm: KINDS[kind].radius / 1000 };
   } catch (err) {
     console.warn(`[osm] ${kind} for ${destination.slug} failed:`, err.message);
-    throw new ApiError(502, 'OpenStreetMap is not responding right now. Please try again in a minute.');
+    throw new ApiError(503, 'OpenStreetMap is not responding right now. Please try again in a minute.');
   }
 }
