@@ -91,7 +91,10 @@ export default function TripGenerator() {
     const slug = params.get('destination');
     if (!slug || !destinations.length) return;
     const match = destinations.find((d) => d.slug === slug);
-    if (match) setForm((f) => ({ ...f, destination: match.name }));
+    if (!match) return;
+    setForm((f) => ({ ...f, destination: match.name }));
+    // Someone may have pressed the button before the list arrived; clear that stale error.
+    setErrors((e) => (e.destination ? { ...e, destination: undefined } : e));
   }, [params, destinations]);
 
   // Restore a plan the user generated before being sent to log in.
