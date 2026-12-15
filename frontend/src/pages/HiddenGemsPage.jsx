@@ -30,7 +30,7 @@ export default function HiddenGemsPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Hidden gems" title={`Quieter corners${city ? ` around ${city}` : ''}`} subtitle="Real viewpoints, waterfalls, ruins and gardens within 30 km that locals have mapped, but that don’t make the usual top-ten lists.">
+      <PageHeader eyebrow="Hidden gems" title={`Quieter corners${city ? ` around ${city}` : ''}`} subtitle="Real viewpoints, waterfalls, ruins and gardens within 25 km that locals have mapped, but that don’t make the usual top-ten lists.">
         <div className="mt-6"><DestinationSelect value={slug} onChange={(s) => { setSlug(s); setFocus(null); setGroup('all'); }} destinations={destinations} /></div>
       </PageHeader>
 
