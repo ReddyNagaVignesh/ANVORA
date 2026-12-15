@@ -1,4 +1,4 @@
--- AI Travel Partner database schema (PostgreSQL 13+).
+-- ANVORA database schema (PostgreSQL 13+).
 -- Idempotent: runs on every server start. {{schema}} is replaced with DB_SCHEMA (default "public").
 -- New modules add their tables here.
 

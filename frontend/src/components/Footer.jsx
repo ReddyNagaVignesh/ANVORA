@@ -27,7 +27,7 @@ export default function Footer() {
       </div>
       <div className="border-t border-sand-300 dark:border-ink-700">
         <div className="container-page flex flex-col gap-1 py-4 text-xs text-ink-500 sm:flex-row sm:justify-between dark:text-ink-400">
-          <p>© {new Date().getFullYear()} AI Travel Partner</p>
+          <p>© {new Date().getFullYear()} ANVORA</p>
           <p>Prices are estimates. Check timings and fares before you go.</p>
         </div>
       </div>

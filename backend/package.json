@@ -1,7 +1,7 @@
 {
-  "name": "ai-travel-partner-backend",
+  "name": "anvora-backend",
   "version": "1.0.0",
-  "description": "REST API for AI Travel Partner",
+  "description": "REST API for ANVORA",
   "type": "module",
   "main": "server.js",
   "scripts": {

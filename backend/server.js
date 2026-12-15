@@ -10,7 +10,7 @@ async function start() {
 
   const app = createApp();
   const server = app.listen(env.port, () => {
-    console.log(`AI Travel Partner API running at http://localhost:${env.port}`);
+    console.log(`ANVORA API running at http://localhost:${env.port}`);
     console.log(`AI: ${aiStatus().note}`);
   });
 

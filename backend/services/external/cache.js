@@ -1,7 +1,7 @@
 import { query, tbl } from '../../config/db.js';
 
 // Generic user agent: public APIs ask clients to identify themselves, but never with personal details.
-export const USER_AGENT = 'AI-Travel-Partner/1.0 (travel planning app)';
+export const USER_AGENT = 'ANVORA/1.0 (travel planning app)';
 
 /** fetch() with a timeout and the app's user agent. Throws on non-2xx. */
 export async function fetchJson(url, { timeoutMs = 30_000, ...opts } = {}) {

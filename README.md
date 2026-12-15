@@ -1,4 +1,4 @@
-# AI Travel Partner
+# ANVORA
 
 **Explore India Smarter. Travel Better with AI.**
 
