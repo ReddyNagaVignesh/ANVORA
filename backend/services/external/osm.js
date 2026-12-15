@@ -12,7 +12,7 @@ const ENDPOINTS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 // Must stay well under the hosting platform's time limit for one request.
-const ENDPOINT_TIMEOUT_MS = 22_000;
+const ENDPOINT_TIMEOUT_MS = 20_000;
 const WEEK = 7 * 24 * 3600 * 1000;
 
 /** What each kind looks for, and how far from the destination centre (metres). */
@@ -132,13 +132,27 @@ async function askOne(url, q) {
   return data.elements;
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Asks every server at once and keeps the first good answer. Public servers often turn a request away
+ * for a few seconds when they are busy (429, 504, "try again"), so if every server says no quickly,
+ * it waits a moment and asks again, until about 45 seconds have gone by.
+ */
 async function runOverpass(q) {
-  try {
-    return await Promise.any(ENDPOINTS.map((url) => askOne(url, q)));
-  } catch (err) {
-    const reasons = (err.errors || [err]).map((e) => e.message).join('; ');
-    throw new Error(reasons);
+  const deadline = Date.now() + 45_000;
+  const reasons = [];
+  for (let round = 0; ; round++) {
+    try {
+      return await Promise.any(ENDPOINTS.map((url) => askOne(url, q)));
+    } catch (err) {
+      reasons.push(...(err.errors || [err]).map((e) => e.message));
+    }
+    const wait = Math.min(2_000 * 2 ** round, 8_000);
+    if (Date.now() + wait + ENDPOINT_TIMEOUT_MS > deadline) break;
+    await sleep(wait);
   }
+  throw new Error([...new Set(reasons)].join('; '));
 }
 
 /** Real places of one kind around a destination. Cached for a week. */
