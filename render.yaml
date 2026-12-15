@@ -5,6 +5,7 @@ services:
     name: anvora-api
     runtime: node
     plan: free
+    region: ohio # next to the Supabase database (us-east-2)
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
@@ -12,10 +13,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: DATABASE_URL # Supabase > Connect > Session pooler connection string, with your DB password
+      - key: DATABASE_URL # Supabase > Connect > Direct > Session pooler string, with your database password
         sync: false
-      - key: DATABASE_SSL_CA # Supabase > Database settings > SSL configuration > Download certificate (paste its text)
-        sync: false
+      - key: DATABASE_SSL_CA # Supabase's public CA certificate, kept in the repo
+        value: certs/supabase-prod-ca-2021.crt
       - key: DB_SCHEMA
         value: atp
       - key: JWT_SECRET
