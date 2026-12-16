@@ -81,6 +81,7 @@ export const api = {
   phrases: (slug) => request(`/phrases${slug ? `?destination=${encodeURIComponent(slug)}` : ''}`),
   budget: (body) => request('/budget/estimate', { method: 'POST', body }),
   assistant: (messages) => request('/assistant/chat', { method: 'POST', body: { messages } }),
+  assistantStatus: () => request('/assistant/status'),
   contact: (body) => request('/contact', { method: 'POST', body }),
 
   trips: {

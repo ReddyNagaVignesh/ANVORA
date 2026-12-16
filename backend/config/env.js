@@ -39,6 +39,10 @@ export const env = {
     anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
     geminiKey: process.env.GEMINI_API_KEY || '',
     geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    // OpenAI (ChatGPT) powers the travel assistant chat only, whatever AI_PROVIDER is set to.
+    openaiKey: (process.env.OPENAI_API_KEY || '').trim(),
+    openaiModel: process.env.OPENAI_MODEL || 'gpt-6-luna',
+    openaiBaseUrl: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
   },
   map: {
     // OpenStreetMap tiles are free; their usage policy requires the attribution below.

@@ -15,9 +15,16 @@ const STARTERS = [
   'Is Varanasi safe? Emergency numbers?',
 ];
 
+/** Turns stray markdown from the model ("- " bullets, "# " headings, "1. " lists) into the page's plain style. */
+const tidy = (line) =>
+  line
+    .replace(/^\s*#{1,6}\s+(.*)$/, '**$1**')
+    .replace(/^\s*[-*]\s+/, '• ')
+    .replace(/^\s*\d+[.)]\s+/, (m) => `• ${m.trim()} `);
+
 /** Renders **bold** and "•" bullet lines from the assistant's plain-text answers. */
 function Rich({ text }) {
-  return text.split('\n').map((line, i) => {
+  return text.split('\n').map(tidy).map((line, i) => {
     const bits = line.split(/(\*\*[^*]+\*\*)/g).map((b, j) =>
       b.startsWith('**') ? <strong key={j} className="font-semibold text-ink-900 dark:text-white">{b.slice(2, -2)}</strong> : <Fragment key={j}>{b}</Fragment>
     );
@@ -51,7 +58,7 @@ export default function AssistantPage() {
   }, [messages]);
 
   useEffect(() => {
-    api.health().then((d) => setMode(d.ai)).catch(() => {});
+    api.assistantStatus().then(setMode).catch(() => setMode({ mode: 'unknown' }));
   }, []);
 
   const send = async (text) => {
@@ -64,7 +71,10 @@ export default function AssistantPage() {
     setError('');
     try {
       const d = await api.assistant(next.map(({ role, content: c }) => ({ role, content: c })));
-      setMessages([...next, { role: 'assistant', content: d.reply, source: d.source, suggestions: d.suggestions, destination: d.destination }]);
+      setMessages([
+        ...next,
+        { role: 'assistant', content: d.reply, source: d.source, provider: d.provider, notice: d.notice, suggestions: d.suggestions, destination: d.destination },
+      ]);
     } catch (e) {
       setError(e.message);
       setMessages(messages);
@@ -83,8 +93,10 @@ export default function AssistantPage() {
         title="Ask about travelling in India"
         subtitle={
           mode?.mode === 'live'
-            ? `Answers come from a live AI model (${mode.provider}), using this site’s destination guide where it can.`
-            : 'Right now answers come straight from this site’s destination guide: best times, food, costs, sights and safety for all 18 places. Nothing is made up.'
+            ? `Chat with ${mode.label} about travelling anywhere in India: where to go, best times, food, costs, getting around and safety. It draws on this site’s guide to ${mode.destinations} destinations. Check fees and timings with the official source before you go.`
+            : mode?.mode === 'guide'
+              ? `The ChatGPT chat isn’t switched on yet, so for now answers come from this site’s destination guide: best times, food, costs, sights and safety for all ${mode.destinations} places.`
+              : 'Ask about where to go, best times, food, costs, getting around and safety in India.'
         }
       />
 
@@ -109,8 +121,9 @@ export default function AssistantPage() {
                 ) : (
                   <div className="border-l-2 border-marigold-500 pl-5">
                     <div className="space-y-1 leading-relaxed text-ink-700 dark:text-ink-200"><Rich text={m.content} /></div>
+                    {m.notice && <p className="mt-3 text-sm text-ink-500 dark:text-ink-400">{m.notice}</p>}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] text-ink-400">{m.source === 'ai' ? 'live AI answer' : 'from the destination guide'}</span>
+                      <span className="font-mono text-[11px] text-ink-400">{m.source === 'ai' ? (m.provider === 'openai' ? 'answered by ChatGPT' : 'live AI answer') : 'from the destination guide'}</span>
                       {m.destination && (
                         <Link to={`/plan?destination=${m.destination}`} className="nudge text-sm text-marigold-600 dark:text-marigold-300">
                           <span className="link-draw">Plan this trip</span> <span className="arrow">→</span>

@@ -1,5 +1,5 @@
 import { destinationModel } from '../models/destinationModel.js';
-import { reply } from '../services/assistant.js';
+import { reply, assistantStatus } from '../services/assistant.js';
 import { query, tbl } from '../config/db.js';
 import { asyncHandler } from '../utils/ApiError.js';
 
@@ -9,6 +9,12 @@ export const chat = asyncHandler(async (req, res) => {
   const messages = req.body.messages.map((m) => ({ role: m.role, content: String(m.content).trim().slice(0, 2000) }));
   const answer = await reply(messages, destinations);
   res.json({ success: true, ...answer });
+});
+
+/** GET /api/assistant/status — which AI answers the chat, and how many places the guide covers. */
+export const chatStatus = asyncHandler(async (req, res) => {
+  const destinations = await destinationModel.list();
+  res.json({ success: true, ...assistantStatus(), destinations: destinations.length });
 });
 
 /** POST /api/contact — stores a message from the Contact page. */

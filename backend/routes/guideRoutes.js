@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import { rateLimit } from 'express-rate-limit';
 import { getPlaces, getWeather, getSafety, getPhrases, estimateBudget } from '../controllers/guideController.js';
-import { chat, sendContact } from '../controllers/miscController.js';
+import { chat, chatStatus, sendContact } from '../controllers/miscController.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { env } from '../config/env.js';
@@ -37,9 +37,17 @@ router.post(
   estimateBudget
 );
 
+router.get('/assistant/status', chatStatus);
+
 router.post(
   '/assistant/chat',
   limiter(20, 'You are sending messages very quickly. Please wait a minute.'),
+  // Each answer costs OpenAI credit, so also cap each visitor per day.
+  rateLimit({
+    windowMs: 24 * 60 * 60_000,
+    limit: env.nodeEnv === 'test' ? 10_000 : 150,
+    message: { success: false, message: 'You have reached today’s limit for the assistant. Please come back tomorrow.' },
+  }),
   body('messages').isArray({ min: 1, max: 30 }).withMessage('Send at least one message.'),
   body('messages.*.role').isIn(['user', 'assistant']),
   body('messages.*.content').isString().trim().isLength({ min: 1, max: 2000 }).withMessage('Messages must be 1–2000 characters.'),

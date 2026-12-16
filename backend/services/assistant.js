@@ -1,6 +1,7 @@
-// Travel assistant. With an AI provider configured it answers with the live model, grounded in our
-// destination data. Without one, it answers only from that data (never invents anything) and says so.
+// Travel assistant. With OPENAI_API_KEY set it is a ChatGPT chatbot, grounded in our destination data;
+// otherwise it uses AI_PROVIDER if one is set. Without one, it answers only from that data (never invents anything) and says so.
 import { activeProvider } from './ai/index.js';
+import { openaiProvider } from './ai/providers/openai.js';
 import { HELPLINES } from '../data/safety.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -139,10 +140,58 @@ destinations, best time to visit, local food, costs in INR, transport, culture a
 you are unsure rather than guessing prices, timings or phone numbers. India's emergency number is 112.
 Use plain text with short paragraphs or "•" bullet lines; you may use **bold** for names.`;
 
+// Instructions for the ChatGPT-powered chat. The guide facts are appended per request.
+const CHAT_INSTRUCTIONS = `You are ANVORA's travel assistant, a friendly chatbot on an India trip-planning website.
+Help travellers with anything about travelling in India: where to go, best time to visit, itineraries, local food,
+costs in INR, transport between places, permits, culture, etiquette, festivals, packing and safety.
+
+Rules:
+- Be accurate. When the website's guide facts below cover the question, use them and prefer them over your own memory.
+- Never invent prices, timings, phone numbers, addresses or opening hours. If you are not sure, say so and suggest
+  checking the official source (for example the ASI or state tourism site, or IRCTC for trains).
+- India's national emergency number is 112 and the tourist helpline is 1363.
+- Keep answers short and practical: under 180 words unless the traveller asks for more detail or a full itinerary.
+- Format as plain text with short paragraphs and "•" bullet lines. You may use **bold** for place names.
+  Do not use markdown headings, tables, links or numbered lists.
+- If asked about something unrelated to travel in India, say briefly that you only help with travel in India.
+- Reply in the language the traveller writes in.`;
+
+/** Every destination the guide covers, as a compact index. */
+function guideIndex(destinations) {
+  return destinations.map((d) => `${d.name} (${d.state})`).join('; ');
+}
+
+/** Up to `max` destinations named in a message, in the order the guide lists them. */
+export function findDestinations(text, destinations, max = 3) {
+  return destinations
+    .filter(
+      (d) =>
+        hasWord(text, d.name) ||
+        hasWord(text, d.slug.replace('-', ' ')) ||
+        (ALIASES[d.slug] || []).some((a) => hasWord(text, a))
+    )
+    .slice(0, max);
+}
+
 function factsFor(d) {
   return `Facts about ${d.name} (${d.state}) from our guide: ${d.description} Best time: ${d.bestTimeText} Ideal stay: ${d.idealDays} days.
 Cost per person per day (INR, excluding travel there): budget ${d.costPerDay.budget}, standard ${d.costPerDay.standard}, luxury ${d.costPerDay.luxury}.
 Attractions: ${d.attractions.map((a) => `${a.name} (${a.area}, ${a.fee == null ? 'fee not confirmed' : `fee ₹${a.fee}`})`).join('; ')}. Foods: ${d.foods.join(', ')}.`;
+}
+
+/** Instructions for ChatGPT: the rules plus what our guide knows that is relevant to this turn. */
+export function buildChatInstructions(destinations, focus) {
+  const facts = focus.length ? `\n\nGuide facts for the places in this conversation:\n${focus.map(factsFor).join('\n\n')}` : '';
+  return `${CHAT_INSTRUCTIONS}\n\nThe website's guide covers these ${destinations.length} destinations: ${guideIndex(destinations)}.
+For places outside this list you can still help from general knowledge, with the same care about facts.${facts}`;
+}
+
+/** Which AI answers the chat, for the page to describe itself. */
+export function assistantStatus() {
+  if (openaiProvider.isConfigured()) return { mode: 'live', provider: 'openai', label: 'ChatGPT' };
+  const p = activeProvider();
+  if (p) return { mode: 'live', provider: p.name, label: p.name === 'anthropic' ? 'Claude' : 'Gemini' };
+  return { mode: 'guide', provider: 'guide', label: 'the destination guide' };
 }
 
 /** Main entry: messages is [{ role: 'user'|'assistant', content }], newest last. */
@@ -150,8 +199,30 @@ export async function reply(messages, destinations) {
   const last = messages.at(-1).content;
   const previous =
     [...messages].reverse().map((m) => findDestination(m.content, destinations)).find(Boolean) || null;
-  const provider = activeProvider();
 
+  // 1. ChatGPT, when OPENAI_API_KEY is set on the server.
+  if (openaiProvider.isConfigured()) {
+    const named = findDestinations(last, destinations);
+    const focus = named.length ? named : previous ? [previous] : [];
+    try {
+      const text = await openaiProvider.chat({
+        instructions: buildChatInstructions(destinations, focus),
+        messages: messages.slice(-12),
+      });
+      return { reply: text, source: 'ai', provider: 'openai', destination: focus[0]?.slug || null, suggestions: [] };
+    } catch (err) {
+      console.warn('[assistant] ChatGPT failed, answering from guide data:', err.message);
+      return {
+        ...answerFromData(last, destinations, previous),
+        source: 'guide',
+        provider: 'guide',
+        notice: 'ChatGPT could not be reached just now, so this answer comes from the destination guide. Please try again in a moment.',
+      };
+    }
+  }
+
+  // 2. Otherwise the site-wide AI provider (AI_PROVIDER), if one is set.
+  const provider = activeProvider();
   if (provider) {
     const d = findDestination(last, destinations) || previous;
     const transcript = messages
@@ -170,5 +241,6 @@ export async function reply(messages, destinations) {
     }
   }
 
+  // 3. No AI configured: answer from the guide data only.
   return { ...answerFromData(last, destinations, previous), source: 'guide', provider: 'guide' };
 }

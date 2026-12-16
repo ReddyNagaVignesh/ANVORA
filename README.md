@@ -68,6 +68,10 @@ AI keys stay on the server and are never sent to the browser. Set `AI_PROVIDER` 
 | `anthropic` | `ANTHROPIC_API_KEY` | Claude (`claude-opus-5-5` by default; change with `ANTHROPIC_MODEL`). Key from https://console.anthropic.com |
 | `gemini` | `GEMINI_API_KEY` | Google Gemini, which has a free tier. Key from https://aistudio.google.com/apikey |
 
+### Travel assistant chat (ChatGPT)
+
+The Assistant page is a ChatGPT chatbot when `OPENAI_API_KEY` is set on the API server (`gpt-6-luna` by default; change with `OPENAI_MODEL`). This is separate from `AI_PROVIDER`, which drives the trip planner. Each request sends the conversation plus this site's destination facts to OpenAI's Responses API from the server; the key never reaches the browser. Without the key, the page says the ChatGPT chat isn't switched on and answers from the guide data. If OpenAI fails, that answer comes from the guide data and says so. Chat is limited to 20 messages a minute and 150 a day per visitor.
+
 If the AI provider fails (network, quota, bad key), the app falls back to a demo plan and says so on screen. It never presents demo data as live AI output. Restart `npm run dev` after editing `.env`.
 
 ## Tests
