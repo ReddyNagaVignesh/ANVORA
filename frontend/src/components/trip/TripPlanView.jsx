@@ -128,7 +128,7 @@ function Activity({ activity: a }) {
         {a.location && <span className="flex items-center gap-1"><MapPin className="size-3.5" /> {a.location}</span>}
         {a.durationHours > 0 && <span className="flex items-center gap-1"><Clock className="size-3.5" /> {a.durationHours} hr{a.durationHours !== 1 ? 's' : ''}</span>}
         <span className="flex items-center gap-1">
-          <IndianRupee className="size-3.5" /> {a.estimatedCost > 0 ? `${formatINR(a.estimatedCost)} / person` : 'Free entry'}
+          <IndianRupee className="size-3.5" /> {a.estimatedCost > 0 ? `${formatINR(a.estimatedCost)} / person` : a.feeUnconfirmed ? 'Check fee at the gate' : 'Free entry'}
         </span>
       </div>
       {a.travelTip && (

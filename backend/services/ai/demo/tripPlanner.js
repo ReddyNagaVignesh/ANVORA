@@ -39,7 +39,9 @@ const toActivity = (a, time, prevArea) => ({
   description: describe(a),
   location: a.area,
   durationHours: a.hours,
-  estimatedCost: a.fee,
+  estimatedCost: a.fee ?? 0,
+  // A blank fee means it has not been confirmed, so the plan says to check at the gate.
+  ...(a.fee == null ? { feeUnconfirmed: true } : {}),
   travelTip: travelTip(prevArea, a.area),
 });
 

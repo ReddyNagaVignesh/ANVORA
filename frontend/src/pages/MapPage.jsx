@@ -34,7 +34,7 @@ function popupContent(p, onPlan) {
   const box = el('div', 'atp-popup');
   if (p.image) {
     const img = el('img');
-    img.src = p.image.replace('w=1200', 'w=400');
+    img.src = p.image.replace('w=1200', 'w=400').replace('width=1200', 'width=400');
     img.alt = '';
     img.loading = 'lazy';
     box.append(img);

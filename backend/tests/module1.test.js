@@ -62,7 +62,7 @@ t('health reports demo AI mode', async () => {
 t('destinations list, search and filter', async () => {
   const all = await api('/destinations');
   assert.equal(all.status, 200);
-  assert.equal(all.data.count, 18);
+  assert.equal(all.data.count, 118);
 
   const search = await api('/destinations?q=taj');
   assert.ok(search.data.destinations.some((d) => d.slug === 'agra'));

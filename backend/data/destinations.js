@@ -2,9 +2,11 @@
 // Costs are approximate per-person-per-day figures in INR (excluding long-distance transport)
 // and entry fees are approximate for Indian citizens. They are estimates, not live prices.
 
+import { moreDestinations } from './moreDestinations.js';
+
 const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
 
-export const destinations = [
+const originalDestinations = [
   {
     slug: 'agra',
     name: 'Agra',
@@ -488,5 +490,7 @@ export const destinations = [
     foods: ['Creole fish curry', 'Crêpes and croissants', 'Prawn masala', 'Filter coffee'],
   },
 ];
+
+export const destinations = [...originalDestinations, ...moreDestinations];
 
 export default destinations;

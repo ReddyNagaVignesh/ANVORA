@@ -147,7 +147,7 @@ export default function BudgetPage() {
                   <h2 className="text-2xl text-ink-900 dark:text-white">How this is worked out</h2>
                   <ul className="mt-3 space-y-1.5 text-sm text-ink-600 dark:text-ink-300">
                     {est.assumptions.map((a) => <li key={a}>— {a}</li>)}
-                    <li>— Tickets assume about two paid sights a day at {result.destination.name}’s listed entry fees</li>
+                    <li>— Tickets assume about two paid sights a day at {result.destination.name}’s listed entry fees, with ₹200 allowed for any sight whose fee isn’t confirmed</li>
                   </ul>
                   <p className="mt-4 text-xs text-ink-400">These are estimates from our destination cost data, not quotes. Prices change with season and booking time.</p>
                 </div>
@@ -156,7 +156,7 @@ export default function BudgetPage() {
                   <ul className="mt-3 text-sm">
                     {result.entryFees.map((f) => (
                       <li key={f.name} className="flex justify-between border-b border-dotted border-sand-300 py-1.5 dark:border-ink-700">
-                        <span>{f.name}</span><span className="font-mono">{f.fee ? formatINR(f.fee) : 'free'}</span>
+                        <span>{f.name}</span><span className="font-mono">{f.fee == null ? 'check at the gate' : f.fee ? formatINR(f.fee) : 'free'}</span>
                       </li>
                     ))}
                   </ul>

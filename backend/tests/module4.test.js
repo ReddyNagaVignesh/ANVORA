@@ -53,7 +53,7 @@ t('map places is valid GeoJSON with [lng, lat] points inside India', async () =>
   const { status, data } = await get('/map/places');
   assert.equal(status, 200);
   assert.equal(data.type, 'FeatureCollection');
-  assert.equal(data.count, 18);
+  assert.equal(data.count, 118);
   for (const f of data.features) {
     const [lng, lat] = f.geometry.coordinates;
     assert.equal(f.geometry.type, 'Point');
@@ -67,7 +67,7 @@ t('map places is valid GeoJSON with [lng, lat] points inside India', async () =>
 t('map places filters by category and validates input', async () => {
   const beaches = await get('/map/places?category=beach');
   assert.equal(beaches.status, 200);
-  assert.ok(beaches.data.count > 0 && beaches.data.count < 18);
+  assert.ok(beaches.data.count > 0 && beaches.data.count < 118);
   assert.ok(beaches.data.features.every((f) => f.properties.categories.includes('beach')));
 
   assert.equal((await get('/map/places?category=volcano')).status, 400);

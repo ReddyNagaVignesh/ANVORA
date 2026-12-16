@@ -52,6 +52,7 @@ function normalizeActivities(list) {
       location: str(a.location, 120),
       durationHours: num(a.durationHours),
       estimatedCost: num(a.estimatedCost),
+      ...(a.feeUnconfirmed === true ? { feeUnconfirmed: true } : {}),
       travelTip: str(a.travelTip, 300),
     }));
 }

@@ -8,14 +8,18 @@ import { parseJsonObject, normalizePlan } from '../services/ai/index.js';
 
 const bySlug = (s) => destinations.find((d) => d.slug === s);
 
-test('dataset: 18 destinations, each with coordinates, attractions and foods', () => {
-  assert.equal(destinations.length, 18);
-  assert.equal(new Set(destinations.map((d) => d.slug)).size, 18);
+test('dataset: 118 destinations, each with coordinates, attractions and foods', () => {
+  assert.equal(destinations.length, 118);
+  assert.equal(new Set(destinations.map((d) => d.slug)).size, 118);
+  const regions = new Set(['North', 'South', 'East', 'West', 'Central', 'North-East', 'Islands']);
   for (const d of destinations) {
     assert.ok(d.coordinates.lat > 6 && d.coordinates.lat < 37, `${d.slug} latitude within India`);
     assert.ok(d.coordinates.lng > 68 && d.coordinates.lng < 98, `${d.slug} longitude within India`);
-    assert.ok(d.attractions.length >= 6, `${d.slug} has enough attractions`);
-    assert.ok(d.foods.length >= 3);
+    assert.ok(regions.has(d.region), `${d.slug} has a known region`);
+    // Small places such as wildlife parks have fewer sights; the first 18 each have at least six.
+    assert.ok(d.attractions.length >= (d.rating == null ? 3 : 6), `${d.slug} has enough attractions`);
+    assert.ok(d.foods.length >= 3, `${d.slug} has enough foods`);
+    assert.ok(/^https:\/\//.test(d.image), `${d.slug} has a photo`);
   }
 });
 
@@ -95,4 +99,18 @@ test('normalizePlan cleans AI output and enforces the day count', () => {
   assert.equal(plan.days[1].date, '2027-01-11');
   assert.deepEqual(plan.highlights, ['A']);
   assert.throws(() => normalizePlan({ days: [] }, { days: 2, startDate: '2027-01-10' }));
+});
+
+test('unconfirmed entry fees are never shown as free', async () => {
+  const { averageEntryFee, UNCONFIRMED_FEE_ALLOWANCE } = await import('../services/budgetEstimator.js');
+  const place = { attractions: [{ fee: null }, { fee: 0 }, { fee: 100 }] };
+  assert.equal(averageEntryFee(place), (UNCONFIRMED_FEE_ALLOWANCE + 0 + 100) / 3);
+
+  const shimla = bySlug('shimla');
+  const plan = buildDemoTripPlan({ destination: shimla, startDate: '2027-01-10', days: 3, interests: ['heritage'] });
+  const stops = plan.days.flatMap((d) => [...d.morning, ...d.afternoon, ...d.evening]);
+  const byTitle = Object.fromEntries(shimla.attractions.map((a) => [a.name, a]));
+  for (const s of stops.filter((x) => byTitle[x.title])) {
+    assert.equal(Boolean(s.feeUnconfirmed), byTitle[s.title].fee == null, `${s.title} fee flag`);
+  }
 });

@@ -4,7 +4,7 @@ import { SplitWords } from '../components/motion.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 const SOURCES = [
-  ['Destination guide', '18 destinations written up by hand: sights with approximate entry fees, local food, best months and typical daily costs.'],
+  ['Destination guide', '118 destinations across India: sights, local food, best months and typical daily costs. Where an entry fee isn’t confirmed, the site says to check at the gate.'],
   ['OpenStreetMap', 'Hotels, restaurants, hidden gems, hospitals and police stations, as mapped by OpenStreetMap’s volunteer contributors. Shared under the Open Database Licence.'],
   ['Open-Meteo', 'Live weather, the 7-day forecast and last year’s month-by-month record. Licensed CC BY 4.0.'],
   ['Government helplines', 'Emergency and help numbers published by the Government of India and state services.'],

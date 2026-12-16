@@ -13,6 +13,13 @@ const ALIASES = {
   'leh-ladakh': ['leh', 'ladakh'], alleppey: ['alappuzha', 'backwaters'], mysuru: ['mysore'], mumbai: ['bombay'],
   puducherry: ['pondicherry', 'pondy'], andaman: ['andamans', 'havelock', 'port blair'], delhi: ['new delhi'],
   amritsar: ['golden temple'], munnar: ['kerala hills'],
+  bengaluru: ['bangalore'], mahabalipuram: ['mamallapuram'], thiruvananthapuram: ['trivandrum'], kochi: ['cochin', 'fort kochi'],
+  aurangabad: ['ajanta', 'ellora', 'sambhajinagar'], prayagraj: ['allahabad'], ooty: ['udhagamandalam', 'nilgiris'], kolkata: ['calcutta'],
+  chennai: ['madras'], vadodara: ['baroda'], visakhapatnam: ['vizag'], dharamshala: ['mcleod ganj', 'mcleodganj'],
+  'jim-corbett': ['corbett', 'ramnagar'], 'mathura-vrindavan': ['mathura', 'vrindavan'], kutch: ['bhuj', 'rann of kutch'],
+  kevadia: ['statue of unity', 'ekta nagar'], cherrapunji: ['sohra', 'cherrapunjee'], rajgir: ['nalanda'], coorg: ['kodagu', 'madikeri'],
+  chikmagalur: ['chikkamagaluru'], spiti: ['kaza'], 'bodh-gaya': ['bodhgaya'], kanyakumari: ['cape comorin'], kodaikanal: ['kodai'],
+  ranthambore: ['sawai madhopur'], gir: ['sasan gir'], thekkady: ['periyar'], lakshadweep: ['agatti'], pune: ['poona'],
 };
 
 const INTENTS = [
@@ -108,7 +115,7 @@ export function answerFromData(message, destinations, previous) {
     parts.push(
       `Top things to do in ${d.name}:\n${d.attractions
         .slice(0, 6)
-        .map((a) => `• ${a.name} (${a.area}, about ${a.hours} h${a.fee ? `, entry about ${inr(a.fee)}` : ', free'})`)
+        .map((a) => `• ${a.name} (${a.area}, about ${a.hours} h${a.fee == null ? ', check the entry fee at the gate' : a.fee ? `, entry about ${inr(a.fee)}` : ', free'})`)
         .join('\n')}`
     );
   }
@@ -135,7 +142,7 @@ Use plain text with short paragraphs or "•" bullet lines; you may use **bold**
 function factsFor(d) {
   return `Facts about ${d.name} (${d.state}) from our guide: ${d.description} Best time: ${d.bestTimeText} Ideal stay: ${d.idealDays} days.
 Cost per person per day (INR, excluding travel there): budget ${d.costPerDay.budget}, standard ${d.costPerDay.standard}, luxury ${d.costPerDay.luxury}.
-Attractions: ${d.attractions.map((a) => `${a.name} (${a.area}, fee ₹${a.fee})`).join('; ')}. Foods: ${d.foods.join(', ')}.`;
+Attractions: ${d.attractions.map((a) => `${a.name} (${a.area}, ${a.fee == null ? 'fee not confirmed' : `fee ₹${a.fee}`})`).join('; ')}. Foods: ${d.foods.join(', ')}.`;
 }
 
 /** Main entry: messages is [{ role: 'user'|'assistant', content }], newest last. */

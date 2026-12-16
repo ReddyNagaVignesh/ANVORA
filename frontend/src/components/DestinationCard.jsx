@@ -2,6 +2,12 @@ import { Link } from 'react-router-dom';
 import SmartImage from './SmartImage.jsx';
 import { formatINR } from '../config/modules.js';
 
+/** For photos from Wikimedia Commons, the page that shows the photo's author and licence. */
+export function commonsPage(src) {
+  const m = /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/([^?]+)/.exec(src || '');
+  return m ? `https://commons.wikimedia.org/wiki/File:${m[1]}` : null;
+}
+
 /**
  * A guidebook-style entry: photo, name and state, one line of description, price and a text link.
  * `index` staggers the scroll-in so a row of cards arrives one after another.
@@ -15,6 +21,12 @@ export default function DestinationCard({ destination: d, index = 0 }) {
           {d.coordinates.lat.toFixed(2)}°N {d.coordinates.lng.toFixed(2)}°E
         </span>
       </Link>
+      {commonsPage(d.image) && (
+        <a href={commonsPage(d.image)} target="_blank" rel="noopener noreferrer"
+          className="mt-1 self-end text-[10px] text-ink-400 hover:underline dark:text-ink-500">
+          Photo: Wikimedia Commons
+        </a>
+      )}
       <div className="mt-3 flex items-baseline justify-between gap-3 border-b border-sand-300 pb-1 dark:border-ink-700">
         <h3 className="text-2xl leading-tight text-ink-900 dark:text-white">
           <span className="link-draw">{d.name}</span>

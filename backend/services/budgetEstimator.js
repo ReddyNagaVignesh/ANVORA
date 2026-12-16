@@ -69,9 +69,12 @@ export function nightlyRoomEstimates(destination) {
   return Object.fromEntries(Object.entries(STYLE_RATES).map(([style, r]) => [style, round(r.room * level)]));
 }
 
+/** Fee used for a sight whose entry fee is not confirmed yet (a rough allowance, not a price). */
+export const UNCONFIRMED_FEE_ALLOWANCE = 200;
+
 /** Average entry fee per attraction at a destination (for sightseeing estimates). */
 export function averageEntryFee(destination) {
-  const fees = (destination?.attractions || []).map((a) => Number(a.fee) || 0);
+  const fees = (destination?.attractions || []).map((a) => (a.fee == null ? UNCONFIRMED_FEE_ALLOWANCE : Number(a.fee) || 0));
   return fees.length ? fees.reduce((s, f) => s + f, 0) / fees.length : 200;
 }
 
