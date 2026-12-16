@@ -42,10 +42,10 @@ router.get('/assistant/status', chatStatus);
 router.post(
   '/assistant/chat',
   limiter(20, 'You are sending messages very quickly. Please wait a minute.'),
-  // Each answer costs OpenAI credit, so also cap each visitor per day.
+  // The free AI quota is shared by every visitor, so also cap each visitor per day.
   rateLimit({
     windowMs: 24 * 60 * 60_000,
-    limit: env.nodeEnv === 'test' ? 10_000 : 150,
+    limit: env.nodeEnv === 'test' ? 10_000 : 50,
     message: { success: false, message: 'You have reached today’s limit for the assistant. Please come back tomorrow.' },
   }),
   body('messages').isArray({ min: 1, max: 30 }).withMessage('Send at least one message.'),

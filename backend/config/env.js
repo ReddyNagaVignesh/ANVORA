@@ -37,12 +37,15 @@ export const env = {
     provider: (process.env.AI_PROVIDER || 'demo').toLowerCase(),
     anthropicKey: process.env.ANTHROPIC_API_KEY || '',
     anthropicModel: process.env.ANTHROPIC_MODEL || 'claude-opus-5-5',
-    geminiKey: process.env.GEMINI_API_KEY || '',
+    geminiKey: (process.env.GEMINI_API_KEY || '').trim(),
     geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    // OpenAI (ChatGPT) powers the travel assistant chat only, whatever AI_PROVIDER is set to.
-    openaiKey: (process.env.OPENAI_API_KEY || '').trim(),
-    openaiModel: process.env.OPENAI_MODEL || 'gpt-6-luna',
-    openaiBaseUrl: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
+    // The travel assistant chat uses free AI services when their keys are set, whatever AI_PROVIDER is.
+    // GEMINI_API_KEY alone does not switch the trip planner to Gemini; that still needs AI_PROVIDER=gemini.
+    geminiChatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-3.1-flash-lite',
+    geminiBaseUrl: (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
+    groqKey: (process.env.GROQ_API_KEY || '').trim(),
+    groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+    groqBaseUrl: (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
   },
   map: {
     // OpenStreetMap tiles are free; their usage policy requires the attribution below.

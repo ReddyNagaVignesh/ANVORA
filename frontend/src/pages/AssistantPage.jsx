@@ -73,7 +73,7 @@ export default function AssistantPage() {
       const d = await api.assistant(next.map(({ role, content: c }) => ({ role, content: c })));
       setMessages([
         ...next,
-        { role: 'assistant', content: d.reply, source: d.source, provider: d.provider, notice: d.notice, suggestions: d.suggestions, destination: d.destination },
+        { role: 'assistant', content: d.reply, source: d.source, provider: d.provider, providerLabel: d.providerLabel, notice: d.notice, suggestions: d.suggestions, destination: d.destination },
       ]);
     } catch (e) {
       setError(e.message);
@@ -95,7 +95,7 @@ export default function AssistantPage() {
           mode?.mode === 'live'
             ? `Chat with ${mode.label} about travelling anywhere in India: where to go, best times, food, costs, getting around and safety. It draws on this site’s guide to ${mode.destinations} destinations. Check fees and timings with the official source before you go.`
             : mode?.mode === 'guide'
-              ? `The ChatGPT chat isn’t switched on yet, so for now answers come from this site’s destination guide: best times, food, costs, sights and safety for all ${mode.destinations} places.`
+              ? `The AI chat isn’t switched on yet, so for now answers come from this site’s destination guide: best times, food, costs, sights and safety for all ${mode.destinations} places.`
               : 'Ask about where to go, best times, food, costs, getting around and safety in India.'
         }
       />
@@ -123,7 +123,7 @@ export default function AssistantPage() {
                     <div className="space-y-1 leading-relaxed text-ink-700 dark:text-ink-200"><Rich text={m.content} /></div>
                     {m.notice && <p className="mt-3 text-sm text-ink-500 dark:text-ink-400">{m.notice}</p>}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] text-ink-400">{m.source === 'ai' ? (m.provider === 'openai' ? 'answered by ChatGPT' : 'live AI answer') : 'from the destination guide'}</span>
+                      <span className="font-mono text-[11px] text-ink-400">{m.source === 'ai' ? (m.providerLabel ? `answered by ${m.providerLabel}` : 'live AI answer') : 'from the destination guide'}</span>
                       {m.destination && (
                         <Link to={`/plan?destination=${m.destination}`} className="nudge text-sm text-marigold-600 dark:text-marigold-300">
                           <span className="link-draw">Plan this trip</span> <span className="arrow">→</span>

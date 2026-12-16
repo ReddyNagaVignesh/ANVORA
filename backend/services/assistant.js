@@ -1,7 +1,7 @@
-// Travel assistant. With OPENAI_API_KEY set it is a ChatGPT chatbot, grounded in our destination data;
-// otherwise it uses AI_PROVIDER if one is set. Without one, it answers only from that data (never invents anything) and says so.
+// Travel assistant. With GEMINI_API_KEY (or GROQ_API_KEY) set it is a free AI chatbot, grounded in our destination
+// data; otherwise it uses AI_PROVIDER if one is set. Without one, it answers only from that data (never invents anything) and says so.
 import { activeProvider } from './ai/index.js';
-import { openaiProvider } from './ai/providers/openai.js';
+import { chatProviders } from './ai/chatProviders.js';
 import { HELPLINES } from '../data/safety.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -140,7 +140,7 @@ destinations, best time to visit, local food, costs in INR, transport, culture a
 you are unsure rather than guessing prices, timings or phone numbers. India's emergency number is 112.
 Use plain text with short paragraphs or "•" bullet lines; you may use **bold** for names.`;
 
-// Instructions for the ChatGPT-powered chat. The guide facts are appended per request.
+// Instructions for the AI chat. The guide facts are appended per request.
 const CHAT_INSTRUCTIONS = `You are ANVORA's travel assistant, a friendly chatbot on an India trip-planning website.
 Help travellers with anything about travelling in India: where to go, best time to visit, itineraries, local food,
 costs in INR, transport between places, permits, culture, etiquette, festivals, packing and safety.
@@ -179,7 +179,7 @@ Cost per person per day (INR, excluding travel there): budget ${d.costPerDay.bud
 Attractions: ${d.attractions.map((a) => `${a.name} (${a.area}, ${a.fee == null ? 'fee not confirmed' : `fee ₹${a.fee}`})`).join('; ')}. Foods: ${d.foods.join(', ')}.`;
 }
 
-/** Instructions for ChatGPT: the rules plus what our guide knows that is relevant to this turn. */
+/** Instructions for the AI chat: the rules plus what our guide knows that is relevant to this turn. */
 export function buildChatInstructions(destinations, focus) {
   const facts = focus.length ? `\n\nGuide facts for the places in this conversation:\n${focus.map(factsFor).join('\n\n')}` : '';
   return `${CHAT_INSTRUCTIONS}\n\nThe website's guide covers these ${destinations.length} destinations: ${guideIndex(destinations)}.
@@ -188,7 +188,8 @@ For places outside this list you can still help from general knowledge, with the
 
 /** Which AI answers the chat, for the page to describe itself. */
 export function assistantStatus() {
-  if (openaiProvider.isConfigured()) return { mode: 'live', provider: 'openai', label: 'ChatGPT' };
+  const [free] = chatProviders();
+  if (free) return { mode: 'live', provider: free.name, label: free.label };
   const p = activeProvider();
   if (p) return { mode: 'live', provider: p.name, label: p.name === 'anthropic' ? 'Claude' : 'Gemini' };
   return { mode: 'guide', provider: 'guide', label: 'the destination guide' };
@@ -200,25 +201,26 @@ export async function reply(messages, destinations) {
   const previous =
     [...messages].reverse().map((m) => findDestination(m.content, destinations)).find(Boolean) || null;
 
-  // 1. ChatGPT, when OPENAI_API_KEY is set on the server.
-  if (openaiProvider.isConfigured()) {
+  // 1. Free AI chat (Gemini, then Groq), for whichever keys are set on the server.
+  const free = chatProviders();
+  if (free.length) {
     const named = findDestinations(last, destinations);
     const focus = named.length ? named : previous ? [previous] : [];
-    try {
-      const text = await openaiProvider.chat({
-        instructions: buildChatInstructions(destinations, focus),
-        messages: messages.slice(-12),
-      });
-      return { reply: text, source: 'ai', provider: 'openai', destination: focus[0]?.slug || null, suggestions: [] };
-    } catch (err) {
-      console.warn('[assistant] ChatGPT failed, answering from guide data:', err.message);
-      return {
-        ...answerFromData(last, destinations, previous),
-        source: 'guide',
-        provider: 'guide',
-        notice: 'ChatGPT could not be reached just now, so this answer comes from the destination guide. Please try again in a moment.',
-      };
+    const instructions = buildChatInstructions(destinations, focus);
+    for (const p of free) {
+      try {
+        const text = await p.chat({ instructions, messages: messages.slice(-12) });
+        return { reply: text, source: 'ai', provider: p.name, providerLabel: p.label, destination: focus[0]?.slug || null, suggestions: [] };
+      } catch (err) {
+        console.warn(`[assistant] ${p.label} failed:`, err.message);
+      }
     }
+    return {
+      ...answerFromData(last, destinations, previous),
+      source: 'guide',
+      provider: 'guide',
+      notice: 'The AI chat is busy or unavailable just now, so this answer comes from the destination guide. Please try again in a moment.',
+    };
   }
 
   // 2. Otherwise the site-wide AI provider (AI_PROVIDER), if one is set.
