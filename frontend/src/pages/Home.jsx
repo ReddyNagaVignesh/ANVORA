@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import HeroSlideshow from '../components/HeroSlideshow.jsx';
 import SmartImage from '../components/SmartImage.jsx';
 import DestinationCard, { DestinationCardSkeleton } from '../components/DestinationCard.jsx';
 import { SectionHeading, Alert } from '../components/ui.jsx';
@@ -97,29 +98,7 @@ export default function Home() {
           </p>
         </div>
 
-        <figure className="relative">
-          <div className="photo overflow-hidden rounded-sm" data-reveal="wipe" data-delay="200">
-            <div data-parallax="0.06" className="scale-110">
-              <SmartImage
-                src={unsplash('photo-1477587458883-47145ed94245', 1400)}
-                alt="Hawa Mahal in Jaipur, early morning"
-                eager
-                className="aspect-[4/5] w-full sm:aspect-[4/3] lg:aspect-[4/5]"
-              />
-            </div>
-          </div>
-          <figcaption className="mt-2 flex justify-between text-xs text-ink-500 dark:text-ink-400" data-reveal="fade" data-delay="900">
-            <span className="font-display text-sm italic">Hawa Mahal, Jaipur</span>
-            <span className="font-mono">26.92°N 75.83°E</span>
-          </figcaption>
-          <span
-            className="absolute -top-5 -right-3 hidden rotate-6 border border-marigold-600 bg-sand-50 px-3 py-1.5 font-mono text-[11px] tracking-widest text-marigold-600 uppercase sm:block dark:bg-ink-950 dark:text-marigold-300"
-            data-reveal="fade"
-            data-delay="1200"
-          >
-            Best Oct – Mar
-          </span>
-        </figure>
+        <HeroSlideshow />
       </section>
 
       {/* Scrolling strip of every place we cover */}
