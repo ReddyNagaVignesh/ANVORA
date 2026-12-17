@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import indiaPicture from '../assets/login-india.webp';
 import indiaPhonePicture from '../assets/login-india-phone.webp';
-import logoPicture from '../assets/login-logo.webp';
+import TourismMark from '../components/TourismMark.jsx';
 
 const EMAIL_RX = /^\S+@\S+\.\S+$/;
 
@@ -187,7 +187,7 @@ export default function Login() {
         <div className="lx-form relative flex flex-col overflow-y-auto px-6 py-7 sm:px-12 lg:px-12 lg:py-6">
           <div className="my-auto">
           <div className="text-center">
-            <img src={logoPicture} alt="ANVORA" width="200" height="172" className="lx-logo lx-up mx-auto h-auto w-28 sm:w-32 " style={{ '--d': 0 }} />
+            <TourismMark tagline title="Tourism, discovering unexplored corners" className="lx-logo lx-up mx-auto h-auto w-52 text-[#13284f] sm:w-60 dark:text-white" style={{ '--d': 0 }} />
             <h1 className="lx-up mt-2 text-[2rem] leading-tight font-bold text-[#13284f] sm:text-[2.3rem] dark:text-white" style={{ '--d': 1 }}>{isLogin ? 'Welcome Back!' : 'Create Your Account'}</h1>
             <p className="lx-up mt-1 text-[15px] text-slate-600 dark:text-ink-300" style={{ '--d': 2 }}>{isLogin ? 'Login to continue your journey across India' : 'Free. Save your trips and open them anywhere'}</p>
           </div>

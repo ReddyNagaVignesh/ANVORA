@@ -1,18 +1,12 @@
 import { Link } from 'react-router-dom';
+import TourismMark from './TourismMark.jsx';
 
-/** Plain wordmark: a small compass-rose mark and the name set in the heading serif. */
+/** The site logo: the handwritten Tourism wordmark with its plane. */
 export default function Logo({ light = false }) {
   const text = light ? 'text-sand-50' : 'text-ink-900 dark:text-white';
   return (
-    <Link to="/" className={`flex items-center gap-2 ${text}`} aria-label="ANVORA home">
-      <svg viewBox="0 0 32 32" className="size-7" aria-hidden="true">
-        <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M16 4 L19 16 L16 28 L13 16 Z" fill="currentColor" />
-        <path d="M16 4 L19 16 L13 16 Z" className="fill-marigold-500" />
-      </svg>
-      <span className="font-display text-[1.35rem] leading-none tracking-[0.16em]">
-        ANVORA
-      </span>
+    <Link to="/" className={`flex items-center ${text}`} aria-label="ANVORA home">
+      <TourismMark className="h-12 w-auto" />
     </Link>
   );
 }
