@@ -7,6 +7,12 @@ import { useDestinations } from '../hooks/useDestinations.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { CATEGORIES } from '../config/modules.js';
 
+const AUDIENCES = [
+  { value: 'children', label: 'Children' },
+  { value: 'adults', label: 'Adults' },
+  { value: 'both', label: 'Both' },
+];
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 export default function Explore() {
@@ -15,6 +21,7 @@ export default function Explore() {
   const category = params.get('category') || '';
   const month = params.get('month') || '';
   const q = params.get('q') || '';
+  const audience = params.get('audience') || '';
   const [text, setText] = useState(q);
 
   // Debounce typing into the ?q= search param.
@@ -24,7 +31,7 @@ export default function Explore() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
-  const { destinations, loading, error } = useDestinations({ q, category, month });
+  const { destinations, loading, error } = useDestinations({ q, category, month, audience });
 
   function setParam(key, value) {
     setParams(
@@ -38,7 +45,7 @@ export default function Explore() {
     );
   }
 
-  const hasFilters = q || category || month;
+  const hasFilters = q || category || month || audience;
 
   return (
     <>
@@ -70,6 +77,15 @@ export default function Explore() {
             <option value="">Any month</option>
             {MONTHS.map((m, i) => <option key={m} value={i + 1}>Great in {m}</option>)}
           </select>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Who it suits">
+          <span className="mr-1 text-sm text-ink-500">Who it suits:</span>
+          {AUDIENCES.map((a) => (
+            <button key={a.value} type="button" onClick={() => setParam('audience', audience === a.value ? '' : a.value)} className={`chip ${audience === a.value ? 'chip-active' : ''}`} aria-pressed={audience === a.value}>
+              {a.label}
+            </button>
+          ))}
         </div>
 
         <div className="mt-6 flex items-center justify-between text-sm text-ink-500">

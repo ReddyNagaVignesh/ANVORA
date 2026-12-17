@@ -3,6 +3,7 @@
 // and entry fees are approximate for Indian citizens. They are estimates, not live prices.
 
 import { moreDestinations } from './moreDestinations.js';
+import { audienceFor } from './audience.js';
 
 const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
 
@@ -491,6 +492,9 @@ const originalDestinations = [
   },
 ];
 
-export const destinations = [...originalDestinations, ...moreDestinations];
+export const destinations = [...originalDestinations, ...moreDestinations].map((d) => ({
+  ...d,
+  audience: audienceFor(d.slug),
+}));
 
 export default destinations;

@@ -21,13 +21,14 @@ const toDestination = (r) =>
     image: r.image,
     attractions: r.attractions,
     foods: r.foods,
+    audience: r.audience,
   };
 
 const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 export const destinationModel = {
   /** Search by text (name, state, tagline or attraction), category, region and best month. */
-  async list({ q, category, region, month } = {}) {
+  async list({ q, category, region, month, audience } = {}) {
     const where = [];
     const params = [];
     if (q) {
@@ -46,6 +47,10 @@ export const destinationModel = {
     if (month) {
       params.push(Number(month));
       where.push(`$${params.length} = ANY(best_months)`);
+    }
+    if (audience) {
+      params.push(audience);
+      where.push(`audience = $${params.length}`);
     }
     const { rows } = await query(
       `SELECT * FROM ${tbl('destinations')} ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
@@ -78,8 +83,8 @@ export const destinationModel = {
       const { rows } = await query(
         `INSERT INTO ${tbl('destinations')}
            (slug, name, state, region, categories, lat, lng, tagline, description, best_months,
-            best_time_text, ideal_days, cost_per_day, rating, image, attractions, foods)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)
+            best_time_text, ideal_days, cost_per_day, rating, image, attractions, foods, audience)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
          ON CONFLICT (slug) DO UPDATE SET
            name = EXCLUDED.name, state = EXCLUDED.state, region = EXCLUDED.region,
            categories = EXCLUDED.categories, lat = EXCLUDED.lat, lng = EXCLUDED.lng,
@@ -87,12 +92,13 @@ export const destinationModel = {
            best_months = EXCLUDED.best_months, best_time_text = EXCLUDED.best_time_text,
            ideal_days = EXCLUDED.ideal_days, cost_per_day = EXCLUDED.cost_per_day,
            rating = EXCLUDED.rating, image = EXCLUDED.image, attractions = EXCLUDED.attractions,
-           foods = EXCLUDED.foods, updated_at = now()
+           foods = EXCLUDED.foods, audience = EXCLUDED.audience, updated_at = now()
          RETURNING (xmax = 0) AS inserted`,
         [
           d.slug, d.name, d.state, d.region, d.categories, d.coordinates.lat, d.coordinates.lng,
           d.tagline, d.description, d.bestMonths, d.bestTimeText, d.idealDays,
           JSON.stringify(d.costPerDay), d.rating, d.image, JSON.stringify(d.attractions), d.foods,
+          d.audience || 'both',
         ]
       );
       if (rows[0].inserted) inserted++;

@@ -23,6 +23,17 @@ test('dataset: 125 destinations, each with coordinates, attractions and foods', 
   }
 });
 
+test('dataset: every destination says who it suits', () => {
+  const allowed = new Set(['children', 'adults', 'both']);
+  assert.ok(destinations.every((d) => allowed.has(d.audience)));
+  for (const slug of ['leh-ladakh', 'spiti', 'tawang', 'lachung', 'kasol']) {
+    assert.equal(destinations.find((d) => d.slug === slug).audience, 'adults', slug);
+  }
+  for (const slug of ['ooty', 'darjeeling', 'shimla', 'nainital', 'mysuru', 'hyderabad', 'kevadia']) {
+    assert.equal(destinations.find((d) => d.slug === slug).audience, 'children', slug);
+  }
+});
+
 test('tripLength counts days inclusively', () => {
   assert.deepEqual(tripLength('2027-01-10', '2027-01-10'), { days: 1, nights: 1 });
   assert.deepEqual(tripLength('2027-01-10', '2027-01-13'), { days: 4, nights: 3 });

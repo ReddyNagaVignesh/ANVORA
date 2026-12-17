@@ -84,3 +84,7 @@ CREATE TABLE IF NOT EXISTS "{{schema}}"."contact_messages" (
 
 -- Sign in with Apple links an account by Apple's stable user id (Google uses google_id above).
 ALTER TABLE "{{schema}}"."users" ADD COLUMN IF NOT EXISTS apple_id text UNIQUE;
+
+-- Who a destination suits, for the Explore page's Children / Adults / Both filter.
+ALTER TABLE "{{schema}}"."destinations" ADD COLUMN IF NOT EXISTS audience varchar(10) NOT NULL DEFAULT 'both'
+  CHECK (audience IN ('children', 'adults', 'both'));

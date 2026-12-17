@@ -74,6 +74,28 @@ t('destinations list, search and filter', async () => {
   assert.equal(bad.status, 400);
 });
 
+t('destinations filter by who they suit: children, adults or both', async () => {
+  const kids = await api('/destinations?audience=children');
+  const adults = await api('/destinations?audience=adults');
+  const both = await api('/destinations?audience=both');
+  assert.equal(kids.status, 200);
+  assert.ok(kids.data.destinations.every((d) => d.audience === 'children'));
+  assert.ok(kids.data.destinations.some((d) => d.slug === 'ooty'));
+  assert.ok(adults.data.destinations.every((d) => d.audience === 'adults'));
+  assert.ok(adults.data.destinations.some((d) => d.slug === 'leh-ladakh'));
+  assert.ok(both.data.destinations.some((d) => d.slug === 'agra'));
+  assert.equal(kids.data.count + adults.data.count + both.data.count, 125);
+
+  const mixed = await api('/destinations?audience=both&category=beach&q=goa');
+  assert.ok(mixed.data.destinations.some((d) => d.slug === 'goa'));
+  assert.ok(mixed.data.destinations.every((d) => d.audience === 'both' && d.categories.includes('beach')));
+  const none = await api('/destinations?audience=adults&category=beach');
+  assert.equal(none.data.count, 0);
+
+  const bad = await api('/destinations?audience=pets');
+  assert.equal(bad.status, 400);
+});
+
 let token;
 
 t('register validates input and returns a token', async () => {
