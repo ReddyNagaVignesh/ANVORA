@@ -161,6 +161,8 @@ export const DESTINATION_LANGUAGES = {
   konark: ['hi'], bhubaneswar: ['hi'], sundarbans: ['bn'], shantiniketan: ['bn'], 'bodh-gaya': ['hi'], rajgir: ['hi'],
   gangtok: ['hi'], pelling: ['hi'], lachung: ['hi'], shillong: ['hi'], cherrapunji: ['hi'], kaziranga: ['hi', 'bn'],
   guwahati: ['hi', 'bn'], tawang: ['hi'], ziro: ['hi'], kohima: ['hi'], majuli: ['hi'], imphal: ['hi'], agartala: ['bn', 'hi'],
+  vijayawada: ['te'], amaravati: ['te'], srisailam: ['te'], gandikota: ['te'], lepakshi: ['te', 'kn'],
+  'horsley-hills': ['te', 'kn'], rajahmundry: ['te'],
 };
 
 /** Local-language notes for places whose own language is not in the list above. */

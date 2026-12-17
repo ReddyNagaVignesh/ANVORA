@@ -50,5 +50,6 @@ export const DESTINATION_SAFETY = {
   lakshadweep: 'Every visitor needs an entry permit from the Lakshadweep administration, arranged before travel.',
   sundarbans: 'Enter the tiger reserve only with a permit and a licensed boat and guide, and never step off the boat in the forest.',
   srinagar: 'Check current travel advisories for Jammu and Kashmir before you go. Prepaid SIM cards from other states may not work there.',
+  gandikota: 'The gorge edges have no fences. Keep well back from the drop, above all at sunrise and after dark.',
   cherrapunji: 'Paths and steps to root bridges and falls are steep and slippery in rain. Wear shoes with grip and start treks early.',
 };

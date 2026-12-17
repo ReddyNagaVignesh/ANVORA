@@ -105,6 +105,14 @@ export const GEO = {
   'ziro': { coordinates: { lat: 27.5417, lng: 93.8161 }, image: commons('Paddy%20fields%20at%20Ziro%2C%20Arunachal%20Pradesh.jpg') },
   'bengaluru': { coordinates: { lat: 12.9789, lng: 77.5917 }, image: commons('Bangalore_Mysore_Maharaja_Palace.jpg') },
   'cherrapunji': { coordinates: { lat: 25.284, lng: 91.721 }, image: commons('Cherrapunji.jpg') },
+  // Andhra Pradesh, added 17 Dec 2026.
+  'vijayawada': { coordinates: { lat: 16.5144, lng: 80.6192 }, image: commons('Prakasham_Barriage,_Vijayawada.jpg') },
+  'amaravati': { coordinates: { lat: 16.5753, lng: 80.358 }, image: commons('Ruins_of_the_stupa.jpg') },
+  'srisailam': { coordinates: { lat: 16.0833, lng: 78.8667 }, image: commons('Srisailam.jpg') },
+  'gandikota': { coordinates: { lat: 14.8147, lng: 78.2867 }, image: commons('Indian_Grand_Canyon_Sudhakar_Bichali.jpg') },
+  'lepakshi': { coordinates: { lat: 13.81, lng: 77.6 }, image: commons('Front_side_of_Veerabhadra_Temple,_Lepakshi.jpg') },
+  'horsley-hills': { coordinates: { lat: 13.66, lng: 78.4 }, image: commons('Horsley_hills_HDR.jpg') },
+  'rajahmundry': { coordinates: { lat: 17.0091, lng: 81.7784 }, image: commons('Sunset_at_Godavri.JPG') },
 };
 
 export const geo = (slug) => {

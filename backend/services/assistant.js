@@ -21,6 +21,8 @@ const ALIASES = {
   kevadia: ['statue of unity', 'ekta nagar'], cherrapunji: ['sohra', 'cherrapunjee'], rajgir: ['nalanda'], coorg: ['kodagu', 'madikeri'],
   chikmagalur: ['chikkamagaluru'], spiti: ['kaza'], 'bodh-gaya': ['bodhgaya'], kanyakumari: ['cape comorin'], kodaikanal: ['kodai'],
   ranthambore: ['sawai madhopur'], gir: ['sasan gir'], thekkady: ['periyar'], lakshadweep: ['agatti'], pune: ['poona'],
+  vijayawada: ['bezawada'], amaravati: ['amaravathi', 'amaravati stupa'], srisailam: ['mallikarjuna'],
+  gandikota: ['grand canyon of india', 'belum caves'], rajahmundry: ['rajamahendravaram', 'papikondalu'],
 };
 
 const INTENTS = [
