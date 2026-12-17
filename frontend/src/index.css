@@ -207,6 +207,9 @@ html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
 /* ───────────── Login: India picture and sign-in card ───────────── */
 .lx-page { background: radial-gradient(circle at 15% 10%, rgb(247 148 29 / 0.12), transparent 40%), linear-gradient(180deg, #f3f6fb 0%, #fbf7f1 100%); }
 .dark .lx-page { background: radial-gradient(circle at 15% 10%, rgb(247 148 29 / 0.1), transparent 40%), linear-gradient(180deg, var(--color-ink-950) 0%, #10151f 100%); }
+@media (max-width: 639.98px) {
+  .lx-page, .dark .lx-page { background: linear-gradient(180deg, #042b52 0%, #04234a 55%, #061a36 100%); }
+}
 .lx-page h1 { font-family: var(--font-sans); letter-spacing: -0.02em; }
 .lx-frame { animation: lx-frame 0.9s var(--ease) both; }
 @keyframes lx-frame { from { opacity: 0; transform: translateY(24px) scale(0.985); } }

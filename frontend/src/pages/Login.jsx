@@ -7,6 +7,7 @@ import { api } from '../services/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import indiaPicture from '../assets/login-india.webp';
+import indiaPhonePicture from '../assets/login-india-phone.webp';
 import logoPicture from '../assets/login-logo.webp';
 
 const EMAIL_RX = /^\S+@\S+\.\S+$/;
@@ -170,13 +171,12 @@ export default function Login() {
   const offline = ['google', 'apple'].filter((k) => !providers[k]).map((k) => (k === 'google' ? 'Google' : 'Apple'));
 
   return (
-    <div className="lx-page relative isolate flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden px-4 py-10 sm:px-6 sm:py-6 lg:py-8">
-      {/* Phones only: the full picture fills the screen behind the card */}
-      <div className="lx-phone-bg absolute inset-0 -z-10 sm:hidden" aria-hidden="true">
-        <img src={indiaPicture} alt="" className="lx-zoom absolute inset-x-0 top-[-90%] h-[258%] w-full object-cover object-top" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-black/20 to-black/45" />
+    <div className="lx-page relative isolate flex min-h-[calc(100vh-4rem)] items-start justify-center overflow-hidden px-4 pt-[117vw] pb-10 sm:items-center sm:px-6 sm:py-6 lg:py-8">
+      {/* Phones only: the whole picture across the top, with the card below it */}
+      <div className="lx-phone-bg absolute inset-x-0 top-0 -z-10 overflow-hidden sm:hidden" aria-hidden="true">
+        <img src={indiaPhonePicture} alt="" width="801" height="930" className="block h-auto w-full" />
       </div>
-      <div className="lx-frame relative grid w-full max-w-[1280px] overflow-hidden rounded-[32px] bg-white max-sm:bg-white/80 max-sm:shadow-2xl max-sm:ring-white/40 max-sm:backdrop-blur-sm dark:max-sm:bg-ink-900/70 shadow-[0_40px_80px_-40px_rgba(19,40,79,0.55)] ring-1 ring-black/5 lg:w-auto lg:grid-cols-[auto_minmax(440px,560px)] dark:bg-ink-900 dark:ring-white/10">
+      <div className="lx-frame relative grid w-full max-w-[1280px] overflow-hidden rounded-[32px] bg-white max-sm:shadow-2xl shadow-[0_40px_80px_-40px_rgba(19,40,79,0.55)] ring-1 ring-black/5 lg:w-auto lg:grid-cols-[auto_minmax(440px,560px)] dark:bg-ink-900 dark:ring-white/10">
         <Picture />
 
         {/* Tablets: the picture as a banner above the form */}
