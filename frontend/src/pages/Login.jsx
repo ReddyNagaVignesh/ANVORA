@@ -1,9 +1,10 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, User } from 'lucide-react';
 import { Alert, Spinner } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import indiaPicture from '../assets/login-india.webp';
 
 const EMAIL_RX = /^\S+@\S+\.\S+$/;
 
@@ -45,119 +46,13 @@ function LogoMark({ className = '' }) {
   );
 }
 
-/** India Gate, the Taj Mahal and a South Indian gopuram by the water, with trees and a reflection. */
-function Monuments({ className = 'absolute inset-x-0 bottom-0 h-[60%] w-full' }) {
-  const u = useId().replace(/:/g, '');
-  const scene = (
-    <>
-      {/* India Gate */}
-      <g>
-        <path d="M70 300 V172 H82 V164 H198 V172 H210 V300 H170 V222 Q140 190 110 222 V300 Z" fill={`url(#${u}ml-sandstone)`} />
-        <path d="M76 172 H204 V180 H76 Z M92 150 H188 V164 H92 Z M108 140 H172 V150 H108 Z" fill="#c26d3f" />
-        <path d="M122 140 Q140 118 158 140 Z" fill="#b65f33" />
-        <path d="M110 222 Q140 190 170 222" fill="none" stroke="#9c4d27" strokeWidth="2" />
-        <path d="M84 188 H196" stroke="#a9572f" strokeWidth="1.5" />
-      </g>
-      {/* Taj Mahal */}
-      <g>
-        <rect x="236" y="288" width="270" height="14" fill="#e9d3bd" />
-        <path d="M290 288 V196 H452 V288 Z" fill={`url(#${u}ml-marble)`} />
-        <path d="M352 288 V222 Q371 196 390 222 V288 Z" fill="#c9b19b" />
-        <path d="M300 288 V246 Q310 234 320 246 V288 Z M422 288 V246 Q432 234 442 246 V288 Z M300 232 V212 Q310 202 320 212 V232 Z M422 232 V212 Q432 202 442 212 V232 Z" fill="#d6c0aa" />
-        <rect x="344" y="182" width="54" height="16" fill="#efe0d0" />
-        <path d="M371 98 C 340 110, 330 150, 344 184 H398 C 412 150, 402 110, 371 98 Z" fill={`url(#${u}ml-dome)`} />
-        <path d="M371 98 V80" stroke="#c9a46a" strokeWidth="2.5" />
-        <circle cx="371" cy="84" r="3" fill="#c9a46a" />
-        {[318, 424].map((x) => (
-          <g key={x}>
-            <rect x={x - 12} y="180" width="24" height="16" fill="#efe0d0" />
-            <path d={`M${x} 156 C ${x - 14} 162, ${x - 14} 176, ${x - 10} 182 H${x + 10} C ${x + 14} 176, ${x + 14} 162, ${x} 156 Z`} fill={`url(#${u}ml-dome)`} />
-          </g>
-        ))}
-        {[250, 492].map((x) => (
-          <g key={x}>
-            <rect x={x - 5} y="150" width="10" height="138" fill={`url(#${u}ml-marble)`} />
-            <path d={`M${x - 8} 186 H${x + 8} M${x - 8} 222 H${x + 8} M${x - 8} 258 H${x + 8}`} stroke="#d8c3ad" strokeWidth="3" />
-            <path d={`M${x - 8} 152 Q${x} 136 ${x + 8} 152 Z`} fill="#efe0d0" />
-          </g>
-        ))}
-      </g>
-      {/* Gopuram */}
-      <g>
-        {Array.from({ length: 8 }, (_, k) => {
-          const w = 120 - k * 12;
-          const y = 300 - 26 - k * 22;
-          return <rect key={k} x={640 - w / 2} y={y} width={w} height={k === 0 ? 26 : 22} fill={k % 2 ? `url(#${u}ml-gopuram-b)` : `url(#${u}ml-gopuram)`} />;
-        })}
-        <path d="M612 300 V266 Q640 236 668 266 V300 Z" fill="#6b2f1c" />
-        <path d="M590 102 H690 Q684 86 640 82 Q596 86 590 102 Z" fill="#b8552e" />
-        {[600, 620, 640, 660, 680].map((x) => <path key={x} d={`M${x} 82 V70`} stroke="#d39a4a" strokeWidth="3" strokeLinecap="round" />)}
-        {Array.from({ length: 7 }, (_, k) => (
-          <path key={k} d={`M${640 - (108 - k * 12) / 2} ${270 - k * 22} H${640 + (108 - k * 12) / 2}`} stroke="#f4c79a" strokeWidth="1.5" strokeDasharray="3 4" opacity="0.7" />
-        ))}
-      </g>
-      {/* Trees */}
-      <g fill={`url(#${u}ml-tree)`}>
-        <ellipse cx="30" cy="286" rx="50" ry="34" />
-        <ellipse cx="226" cy="290" rx="34" ry="20" />
-        <ellipse cx="530" cy="286" rx="44" ry="26" />
-        <ellipse cx="575" cy="292" rx="34" ry="18" />
-        <ellipse cx="740" cy="280" rx="70" ry="40" />
-        <ellipse cx="290" cy="296" rx="40" ry="12" />
-        <ellipse cx="455" cy="296" rx="40" ry="12" />
-      </g>
-      <rect x="0" y="298" width="800" height="6" fill="#3f6a3a" />
-    </>
-  );
-
-  return (
-    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={`${u}ml-sandstone`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e9a36f" /><stop offset="1" stopColor="#b8643a" /></linearGradient>
-        <linearGradient id={`${u}ml-marble`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff8ef" /><stop offset="1" stopColor="#e6cfba" /></linearGradient>
-        <linearGradient id={`${u}ml-dome`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fffaf3" /><stop offset="0.6" stopColor="#f2e3d2" /><stop offset="1" stopColor="#d9bfa6" /></linearGradient>
-        <linearGradient id={`${u}ml-gopuram`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d27a48" /><stop offset="1" stopColor="#9c4527" /></linearGradient>
-        <linearGradient id={`${u}ml-gopuram-b`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#e39a62" /><stop offset="1" stopColor="#b25a33" /></linearGradient>
-        <radialGradient id={`${u}ml-tree`} cx="0.4" cy="0.3"><stop offset="0" stopColor="#6f9a4f" /><stop offset="1" stopColor="#2f5a2e" /></radialGradient>
-        <linearGradient id={`${u}ml-water`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fb6d9" /><stop offset="1" stopColor="#4f7fb3" /></linearGradient>
-        <linearGradient id={`${u}ml-reflect-fade`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-        <mask id={`${u}ml-reflect-mask`}><rect x="0" y="304" width="800" height="120" fill={`url(#${u}ml-reflect-fade)`} /></mask>
-      </defs>
-      <g className="ml-monuments">{scene}</g>
-      <rect x="0" y="304" width="800" height="120" fill={`url(#${u}ml-water)`} />
-      <g mask={`url(#${u}ml-reflect-mask)`}>
-        <g transform="translate(0 608) scale(1 -1)">{scene}</g>
-      </g>
-      {[[60, 330, 120], [300, 350, 180], [560, 336, 140], [150, 380, 160], [480, 396, 200]].map(([x, y, w], k) => (
-        <path key={k} d={`M${x} ${y} h${w}`} className="ml-ripple" style={{ animationDelay: `${-k * 1.1}s` }} />
-      ))}
-    </svg>
-  );
-}
-
-/** The left half: only the picture of sky, clouds, a plane, birds and the monuments by the water. */
+/** The left half: the India travel picture as a rounded card, drifting slowly. */
 function Hero() {
   return (
-    <section className="ml-hero relative hidden overflow-hidden lg:block" aria-hidden="true">
-      <div className="ml-cloud ml-cloud-a" />
-      <div className="ml-cloud ml-cloud-b" />
-      <div className="ml-cloud ml-cloud-c" />
-
-      <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-        <path d="M420 250 C 520 300, 640 240, 790 120" className="ml-trail" pathLength="1" />
-        <g className="ml-plane">
-          <path d="M0 0 L46 -8 L60 -30 L68 -30 L62 -6 L86 -10 L92 -20 L98 -20 L95 -6 L98 6 L92 6 L86 -2 L62 2 L68 26 L60 26 L46 4 Z" fill="#1d3a66" transform="translate(-50 0)" />
-        </g>
-        <g className="ml-birds">
-          {[[0, 0, 1], [34, 18, 0.8], [70, 36, 0.6]].map(([x, y, s], k) => (
-            <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
-              <path d="M0 0 q8 -8 15 0 q7 -8 15 0" className="ml-bird" style={{ animationDelay: `${-k * 0.3}s` }} />
-            </g>
-          ))}
-        </g>
-      </svg>
-
-      <Monuments className="absolute inset-x-0 bottom-0 h-[63%] w-full" />
+    <section className="relative hidden items-center justify-center px-10 pt-8 pb-24 lg:flex" aria-hidden="true">
+      <div className="ml-photo-img relative aspect-[556/662] h-[min(860px,calc(100vh-11rem))] max-w-full overflow-hidden rounded-[32px] shadow-[0_30px_60px_-25px_rgba(19,40,79,0.55)]">
+        <img src={indiaPicture} alt="" className="ml-photo-zoom size-full object-cover" />
+      </div>
     </section>
   );
 }
@@ -232,9 +127,8 @@ export default function Login() {
       <div className="ml-right relative flex items-center justify-center px-4 pt-6 pb-24 sm:px-8 lg:pt-10 lg:pb-28">
         <div className="relative z-10 w-full max-w-md">
           {/* Phones: a short banner in place of the big picture */}
-          <div className="ml-in ml-hero relative mb-4 h-44 overflow-hidden rounded-[24px] shadow-md lg:hidden" style={{ '--d': 0 }} aria-hidden="true">
-            <div className="ml-cloud ml-cloud-a" />
-            <Monuments className="absolute inset-x-0 bottom-0 h-[78%] w-full" />
+          <div className="ml-in relative mb-4 h-44 overflow-hidden rounded-[24px] shadow-md lg:hidden" style={{ '--d': 0 }} aria-hidden="true">
+            <img src={indiaPicture} alt="" className="size-full object-cover object-[50%_42%]" />
           </div>
 
           <div className="ml-card relative overflow-hidden rounded-[28px] border border-white/80 bg-white/95 px-6 pt-5 pb-10 shadow-[0_30px_60px_-25px_rgba(19,40,79,0.45)] backdrop-blur sm:px-9 dark:border-ink-700 dark:bg-ink-900/95">
