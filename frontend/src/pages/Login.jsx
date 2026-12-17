@@ -107,8 +107,8 @@ function Palm({ x, h, lean }) {
   return (
     <g className="sil-stroke">
       <path d={`M${x} 612 Q${x + lean * 0.2} ${612 - h * 0.6} ${tx} ${ty}`} strokeWidth="4" />
-      {[-34, -18, 16, 32, 4].map((dx, k) => (
-        <path key={k} d={`M${tx} ${ty} Q${tx + dx * 0.6} ${ty - 12 + Math.abs(dx) * 0.1} ${tx + dx} ${ty + 6 + Math.abs(dx) * 0.25}`} strokeWidth="2.6" />
+      {[-36, -26, -14, 12, 24, 34, 2].map((dx, k) => (
+        <path key={k} d={`M${tx} ${ty} Q${tx + dx * 0.6} ${ty - 12 + Math.abs(dx) * 0.1} ${tx + dx} ${ty + 6 + Math.abs(dx) * 0.25}`} strokeWidth="3" />
       ))}
     </g>
   );
@@ -116,11 +116,11 @@ function Palm({ x, h, lean }) {
 
 // Clay lamps floating on the water: position, how far they drift and how fast.
 const DIYAS = [
-  { x: 70, y: 664, dur: 11, delay: 0 },
-  { x: 175, y: 688, dur: 14, delay: -5 },
-  { x: 300, y: 672, dur: 12, delay: -2 },
-  { x: 420, y: 690, dur: 15, delay: -8 },
-  { x: 520, y: 660, dur: 10, delay: -3 },
+  { x: 70, y: 652, dur: 11, delay: 0 },
+  { x: 175, y: 670, dur: 14, delay: -5 },
+  { x: 300, y: 658, dur: 12, delay: -2 },
+  { x: 420, y: 672, dur: 15, delay: -8 },
+  { x: 520, y: 650, dur: 10, delay: -3 },
 ];
 
 // Marigold petals drifting down the panel.

@@ -229,7 +229,7 @@ html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
 .in-glow-edge { stop-color: #ffd28a; stop-opacity: 0; }
 .in-glow { transform-box: fill-box; transform-origin: center; animation: in-breathe 7s ease-in-out infinite; }
 @keyframes in-breathe { 50% { transform: scale(1.07); opacity: 0.8; } }
-.in-hill { fill: var(--hill); opacity: 0.85; }
+.in-hill { fill: var(--hill); }
 .in-snow { fill: var(--snow); opacity: 0.9; }
 .in-water-top { stop-color: var(--water-1); }
 .in-water-bottom { stop-color: var(--water-2); }
