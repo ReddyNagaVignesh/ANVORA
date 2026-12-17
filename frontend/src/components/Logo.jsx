@@ -6,7 +6,7 @@ export default function Logo({ light = false }) {
   const text = light ? 'text-sand-50' : 'text-ink-900 dark:text-white';
   return (
     <Link to="/" className={`flex items-center gap-2 ${text}`} aria-label="ANVORA home">
-      <img src={tourismPhoto} alt="" width="320" height="177" className="h-9 w-auto rounded-md ring-1 ring-ink-900/15 dark:ring-white/20" />
+      <img src={tourismPhoto} alt="" width="128" height="128" className="size-7 rounded-full object-cover ring-1 ring-ink-900/20 dark:ring-white/30" />
       <span className="font-display text-[1.35rem] leading-none tracking-[0.16em]">
         ANVORA
       </span>
