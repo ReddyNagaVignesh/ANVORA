@@ -53,6 +53,9 @@ export const api = {
   auth: {
     register: (body) => request('/auth/register', { method: 'POST', body }),
     login: (body) => request('/auth/login', { method: 'POST', body }),
+    providers: () => request('/auth/providers'),
+    google: (body) => request('/auth/google', { method: 'POST', body }),
+    apple: (body) => request('/auth/apple', { method: 'POST', body }),
     me: () => request('/auth/me'),
     update: (body) => request('/auth/me', { method: 'PATCH', body }),
   },

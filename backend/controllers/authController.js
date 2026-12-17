@@ -1,6 +1,7 @@
 import { userModel } from '../models/userModel.js';
 import { signToken } from '../middleware/auth.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
+import { providerSettings, verifyApple, verifyGoogle } from '../services/socialAuth.js';
 
 const authResponse = (res, status, user) =>
   res.status(status).json({ success: true, token: signToken(user), user });
@@ -30,3 +31,23 @@ export const updateProfile = asyncHandler(async (req, res) => {
   });
   res.json({ success: true, user });
 });
+
+export const providers = (req, res) => res.json({ success: true, ...providerSettings() });
+
+const socialSignIn = async (res, profile) => {
+  const user = await userModel.findOrCreateSocial(profile);
+  if (!user) {
+    throw ApiError.conflict(
+      profile.email
+        ? 'An account with this email already exists. Log in with your email and password.'
+        : 'Your sign-in did not share an email address, so we could not make an account.'
+    );
+  }
+  authResponse(res, 200, user);
+};
+
+export const googleSignIn = asyncHandler(async (req, res) => socialSignIn(res, await verifyGoogle(req.body.accessToken)));
+
+export const appleSignIn = asyncHandler(async (req, res) =>
+  socialSignIn(res, await verifyApple(req.body.idToken, req.body.name))
+);

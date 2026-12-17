@@ -37,6 +37,8 @@ export function AuthProvider({ children }) {
       loading,
       login: (creds) => api.auth.login(creds).then(handleAuth),
       register: (data) => api.auth.register(data).then(handleAuth),
+      loginWithGoogle: (accessToken) => api.auth.google({ accessToken }).then(handleAuth),
+      loginWithApple: (body) => api.auth.apple(body).then(handleAuth),
       logout,
       setUser,
     };

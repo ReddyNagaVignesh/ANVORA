@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import { rateLimit } from 'express-rate-limit';
-import { register, login, me, updateProfile } from '../controllers/authController.js';
+import { register, login, me, updateProfile, providers, googleSignIn, appleSignIn } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 
@@ -38,6 +38,17 @@ router.post(
   body('password').notEmpty().withMessage('Enter your password.'),
   validate,
   login
+);
+
+router.get('/providers', providers);
+router.post('/google', authLimiter, body('accessToken').isString().notEmpty().withMessage('Missing Google sign-in.'), validate, googleSignIn);
+router.post(
+  '/apple',
+  authLimiter,
+  body('idToken').isString().notEmpty().withMessage('Missing Apple sign-in.'),
+  body('name').optional().isString().isLength({ max: 120 }),
+  validate,
+  appleSignIn
 );
 
 router.get('/me', protect, me);

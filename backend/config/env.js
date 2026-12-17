@@ -47,6 +47,15 @@ export const env = {
     groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
     groqBaseUrl: (process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
   },
+  // Sign in with Google / Apple. Each turns on once its id is set; the browser only ever sees these public ids.
+  social: {
+    // Google Cloud Console > APIs & Services > Credentials > OAuth client ID (Web application). No secret needed.
+    googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim(),
+    // Apple Developer > Identifiers > Services IDs (for example com.anvora.web). No private key needed.
+    appleServicesId: (process.env.APPLE_SERVICES_ID || '').trim(),
+    // Must match a Return URL registered on that Services ID. Defaults to <first CLIENT_URL>/login.
+    appleRedirectUri: (process.env.APPLE_REDIRECT_URI || '').trim(),
+  },
   map: {
     // OpenStreetMap tiles are free; their usage policy requires the attribution below.
     tileUrl: process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

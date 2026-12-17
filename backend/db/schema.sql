@@ -81,3 +81,6 @@ CREATE TABLE IF NOT EXISTS "{{schema}}"."contact_messages" (
   user_id     uuid REFERENCES "{{schema}}"."users"(id) ON DELETE SET NULL,
   created_at  timestamptz  NOT NULL DEFAULT now()
 );
+
+-- Sign in with Apple links an account by Apple's stable user id (Google uses google_id above).
+ALTER TABLE "{{schema}}"."users" ADD COLUMN IF NOT EXISTS apple_id text UNIQUE;

@@ -42,6 +42,37 @@ export const userModel = {
     return (await bcrypt.compare(password, row.password_hash)) ? toUser(row) : null;
   },
 
+  /**
+   * Finds or creates the account for a Google or Apple sign-in. An account already linked to that
+   * provider id wins; otherwise a verified email links the sign-in to the existing account with that
+   * email; otherwise a new account (with no password) is made.
+   */
+  async findOrCreateSocial({ provider, providerId, email, emailVerified, name, avatar }) {
+    const col = provider === 'apple' ? 'apple_id' : 'google_id';
+    const linked = await query(`SELECT * FROM ${tbl('users')} WHERE ${col} = $1`, [providerId]);
+    if (linked.rows[0]) return toUser(linked.rows[0]);
+
+    if (!email) return null;
+    if (emailVerified) {
+      const { rows } = await query(
+        `UPDATE ${tbl('users')} SET ${col} = $2, avatar = COALESCE(avatar, $3), updated_at = now()
+         WHERE email = lower($1) AND ${col} IS NULL RETURNING *`,
+        [email, providerId, avatar]
+      );
+      if (rows[0]) return toUser(rows[0]);
+    }
+    if (await this.emailExists(email)) return null;
+
+    let display = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (display.length < 2) display = (email.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'Traveller').slice(0, 60);
+    if (display.length < 2) display = 'Traveller';
+    const { rows } = await query(
+      `INSERT INTO ${tbl('users')} (name, email, ${col}, avatar) VALUES ($1, lower($2), $3, $4) RETURNING *`,
+      [display, email, providerId, avatar]
+    );
+    return toUser(rows[0]);
+  },
+
   /** Updates only the fields provided. */
   async update(id, { name, homeCity, interests, travelStyle }) {
     const { rows } = await query(
