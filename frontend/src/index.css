@@ -204,98 +204,41 @@ html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
 .tb-label { font-family: var(--font-mono); font-size: 10px; fill: currentColor; opacity: 0.35; letter-spacing: 0.05em; }
 .dark .tb-plane { fill: var(--color-marigold-300); }
 
-/* ───────────── Login: India at dawn and the boarding pass ───────────── */
-.india {
-  --mx: 0; --my: 0;
-  --sky-1: var(--color-sand-50); --sky-2: #f8e3bd; --sky-3: #f1b77c;
-  --hill: #b4bfd6; --snow: #ffffff; --sil: #2a1d17;
-  --water-1: #384e7a; --water-2: #1b2740;
-  --sun-core: #fff8e8; --sun-mid: #fbd89a; --sun-edge: #f2a950;
-  background: linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 48%, var(--sky-3) 82%);
-}
-.dark .india {
-  --sky-1: var(--color-ink-950); --sky-2: #1b2740; --sky-3: #7f3522;
-  --hill: #33415f; --snow: #c9d2e3; --sil: #0b0a09;
-  --water-1: #1b2740; --water-2: #0a0f1a;
-  --sun-core: #ffe7b8; --sun-mid: #f0b660; --sun-edge: #c0602f;
-}
-.india .layer { transform: translate3d(calc(var(--mx) * var(--depth) * -1px), calc(var(--my) * var(--depth) * -0.6px), 0); transition: transform 0.8s var(--ease); }
-.india-title { transform: translate3d(calc(var(--mx) * 10px), calc(var(--my) * 8px), 0); transition: transform 0.8s var(--ease); }
+/* ───────────── Login: the guide map and the boarding pass ───────────── */
+.gm-grid path { stroke: currentColor; stroke-width: 0.6; opacity: 0.12; }
+.gm-grid text { font-family: var(--font-mono); font-size: 9px; fill: currentColor; opacity: 0.4; letter-spacing: 0.05em; }
+.gm-grid .gm-tropic { stroke: var(--color-marigold-600); stroke-dasharray: 6 5; opacity: 0.35; }
+.gm-grid .gm-tropic-label { fill: var(--color-marigold-700); font-style: italic; opacity: 0.6; }
+.dark .gm-grid .gm-tropic-label { fill: var(--color-marigold-300); }
+.guide-map { color: var(--color-ink-900); }
+.dark .guide-map { color: var(--color-sand-100); }
 
-.in-sun-core { stop-color: var(--sun-core); }
-.in-sun-mid { stop-color: var(--sun-mid); }
-.in-sun-edge { stop-color: var(--sun-edge); }
-.in-glow-core { stop-color: #ffd28a; stop-opacity: 0.55; }
-.in-glow-edge { stop-color: #ffd28a; stop-opacity: 0; }
-.in-glow { transform-box: fill-box; transform-origin: center; animation: in-breathe 7s ease-in-out infinite; }
-@keyframes in-breathe { 50% { transform: scale(1.07); opacity: 0.8; } }
-.in-hill { fill: var(--hill); }
-.in-snow { fill: var(--snow); opacity: 0.9; }
-.in-water-top { stop-color: var(--water-1); }
-.in-water-bottom { stop-color: var(--water-2); }
-.sil, .india .sil path, .india .sil rect, .india .sil ellipse { fill: var(--sil); }
-.sil-stroke, .sil-stroke path { fill: none; stroke: var(--sil); stroke-linecap: round; }
+.gm-pin { fill: var(--color-lagoon-700); transform-box: fill-box; transform-origin: center; animation: gm-pop 0.6s var(--ease) both; animation-delay: var(--d); }
+.dark .gm-pin { fill: var(--color-lagoon-300); }
+@keyframes gm-pop { from { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.6); } }
 
-/* Rangoli: rings bloom in from the centre, then the outer ones turn slowly. */
-.rg-ring { animation: rg-bloom 1.4s var(--ease) both; animation-delay: calc(var(--i) * 0.16s + 0.2s); transform-origin: 0 0; }
-@keyframes rg-bloom { from { opacity: 0; transform: scale(0.4) rotate(-30deg); } }
-.rg-spin { transform-origin: 0 0; animation: rg-turn 80s linear infinite; }
-.rg-fast-rev { animation-duration: 60s; animation-direction: reverse; }
-.rg-mid { animation-duration: 90s; }
-.rg-mid-rev { animation-duration: 110s; animation-direction: reverse; }
-.rg-slow { animation-duration: 140s; }
-.rg-slow-rev { animation-duration: 180s; animation-direction: reverse; }
-@keyframes rg-turn { to { transform: rotate(360deg); } }
-.rg-marigold { fill: var(--color-marigold-500); opacity: 0.92; }
-.rg-saffron { fill: #e9a23b; }
-.rg-peacock { fill: #1f7a7a; opacity: 0.78; }
-.rg-indigo { fill: var(--color-lagoon-600); }
-.rg-rose { fill: #c2416b; }
-.rg-centre { fill: var(--color-sand-50); }
-.rg-outline { fill: none; stroke: var(--color-marigold-600); stroke-width: 1.4; opacity: 0.75; }
-.rg-dot { fill: var(--color-marigold-600); opacity: 0.7; }
-.rg-line { fill: none; stroke: var(--color-marigold-600); stroke-width: 1.2; opacity: 0.6; }
-.dark .rg-outline, .dark .rg-line { stroke: var(--color-marigold-300); }
-.dark .rg-dot { fill: var(--color-marigold-300); }
-.dark .rg-indigo { fill: var(--color-lagoon-300); }
-.dark .rg-peacock { fill: #3aa5a0; }
+.gm-trail path { fill: none; stroke: var(--color-marigold-500); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+.gm-leg { fill: none; stroke: var(--color-marigold-600); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gm-draw 1.4s var(--ease-io) forwards; }
+@keyframes gm-draw { to { stroke-dashoffset: 0; } }
+.gm-traveller { offset-rotate: 0deg; animation: gm-travel 1.4s var(--ease-io) forwards; }
+.gm-traveller circle { fill: var(--color-marigold-600); stroke: var(--color-sand-50); stroke-width: 2; }
+@keyframes gm-travel { from { offset-distance: 0%; } to { offset-distance: 100%; opacity: 0; } }
 
-/* Birds, the temple flag, water, the boat and the lamps. */
-.birds { animation: in-fly 30s linear infinite; }
-@keyframes in-fly { from { transform: translate(-60px, 330px); } to { transform: translate(660px, 250px); } }
-.bird { transform-box: fill-box; transform-origin: center; animation: in-flap 0.9s ease-in-out infinite; }
-@keyframes in-flap { 50% { transform: scaleY(0.35); } }
-.flag { transform-box: fill-box; transform-origin: left center; animation: in-wave 1.8s ease-in-out infinite; }
-@keyframes in-wave { 50% { transform: scaleX(0.7) skewY(6deg); } }
-.shimmer { stroke: #ffd28a; stroke-width: 1.4; stroke-linecap: round; opacity: 0.35; animation: in-shimmer 6s ease-in-out infinite; }
-@keyframes in-shimmer { 50% { transform: translateX(18px); opacity: 0.12; } }
-.boat { animation: in-sail 70s linear infinite; }
-@keyframes in-sail { from { transform: translateX(-60px); } to { transform: translateX(660px); } }
-.boat-sail { fill: var(--color-sand-50); opacity: 0.85; }
-.diya { animation: in-drift 12s ease-in-out infinite alternate; }
-@keyframes in-drift { 0% { transform: translate(-22px, 0); } 50% { transform: translate(0, -3px); } 100% { transform: translate(22px, 0); } }
-.diya-bowl { fill: #a1442a; }
-.diya-flame { fill: #ffc04d; transform-box: fill-box; transform-origin: center bottom; animation: in-flicker 1.6s ease-in-out infinite; }
-.diya-glow { animation: in-glow 1.6s ease-in-out infinite; }
-@keyframes in-flicker { 30% { transform: scale(0.85, 1.1) rotate(-4deg); } 60% { transform: scale(1.05, 0.92) rotate(3deg); } }
-@keyframes in-glow { 50% { opacity: 0.6; } }
+.gm-here { animation: gm-arrive 0.5s var(--ease) 1.2s both; }
+@keyframes gm-arrive { from { opacity: 0; } }
+.gm-dot { fill: var(--color-marigold-600); stroke: var(--color-sand-50); stroke-width: 2.5; }
+.gm-ring { fill: none; stroke: var(--color-marigold-500); stroke-width: 1.5; transform-origin: 0 0; animation: gm-ripple 2.4s ease-out 1.3s infinite both; }
+.gm-ring-late { animation-delay: 2.5s; }
+@keyframes gm-ripple { from { transform: scale(0.3); opacity: 0.9; } to { transform: scale(1.8); opacity: 0; } }
+.gm-label { font-family: var(--font-display); font-style: italic; font-size: 17px; fill: var(--color-ink-900); paint-order: stroke; stroke: var(--color-sand-50); stroke-width: 4px; stroke-linejoin: round; }
+.dark .gm-label { fill: var(--color-sand-50); stroke: var(--color-ink-950); }
+.dark .gm-dot, .dark .gm-traveller circle { stroke: var(--color-ink-950); }
+.gm-compass path { fill: currentColor; opacity: 0.35; }
+.gm-compass text { font-family: var(--font-mono); font-size: 10px; fill: currentColor; opacity: 0.5; }
 
-/* Falling marigold petals. */
-.petal {
-  position: absolute; top: -20px; border-radius: 70% 0 70% 0;
-  background: linear-gradient(135deg, #f6b13c, var(--color-marigold-500));
-  opacity: 0.75; will-change: transform;
-  animation: in-fall var(--dur) linear infinite; animation-delay: var(--delay);
-}
-@keyframes in-fall {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(var(--drift), 55vh, 0) rotate(260deg); }
-  100% { transform: translate3d(0, 110vh, 0) rotate(540deg); }
-}
-
-/* The welcome changes language with a gentle rise. */
-.welcome-word, .welcome-lang { animation: in-word 0.7s var(--ease) both; }
-@keyframes in-word { from { opacity: 0; transform: translateY(40%); filter: blur(4px); } }
+.gm-card { box-shadow: 0 14px 30px -16px rgb(26 24 21 / 0.4); animation: gm-card 0.7s var(--ease) both; }
+.gm-card-flat { box-shadow: none; }
+@keyframes gm-card { from { opacity: 0; transform: translateY(10px); } }
 
 .boarding-pass { filter: drop-shadow(0 18px 30px rgb(26 24 21 / 0.18)); transition: transform 0.6s var(--ease); }
 .boarding-pass:hover { transform: rotate(-0.6deg) translateY(-3px); }
@@ -310,9 +253,8 @@ html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
 .dark .barcode { background: repeating-linear-gradient(90deg, var(--color-ink-200) 0 2px, transparent 2px 4px, var(--color-ink-200) 4px 5px, transparent 5px 8px, var(--color-ink-200) 8px 11px, transparent 11px 12px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .india .layer, .india-title { transform: none; transition: none; }
-  .rg-ring, .rg-spin, .in-glow, .birds, .bird, .flag, .shimmer, .boat, .diya, .diya-flame, .diya-glow, .welcome-word, .welcome-lang { animation: none; }
-  .petals, .birds, .boat { display: none; }
+  .gm-pin, .gm-leg, .gm-here, .gm-card { animation: none; stroke-dashoffset: 0; }
+  .gm-traveller, .gm-ring { display: none; }
 }
 
 /* ───────────── Type experiments ───────────── */
