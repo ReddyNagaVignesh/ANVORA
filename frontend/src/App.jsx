@@ -25,6 +25,7 @@ const PhrasesPage = lazy(() => import('./pages/PhrasesPage.jsx'));
 const SafetyPage = lazy(() => import('./pages/SafetyPage.jsx'));
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const MODULE_PAGES = {
@@ -57,6 +58,7 @@ const router = createBrowserRouter([
       { path: '/trips/:id', element: <ProtectedRoute><TripDetail /></ProtectedRoute> },
       { path: '/about', element: <AboutPage /> },
       { path: '/contact', element: <ContactPage /> },
+      { path: '/privacy', element: <PrivacyPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

@@ -264,11 +264,10 @@ export default function Login() {
                 Continue with Apple
               </button>
             </div>
-            {offline.length > 0 && (
-              <p className="mt-2 text-center text-xs text-slate-500 dark:text-ink-300">
-                {offline.join(' and ')} sign-in {offline.length > 1 ? 'are' : 'is'} coming soon.
-              </p>
-            )}
+            <p className="mt-2 text-center text-xs text-slate-500 dark:text-ink-300">
+              {offline.length > 0 && <>{offline.join(' and ')} sign-in {offline.length > 1 ? 'are' : 'is'} coming soon. · </>}
+              <Link to="/privacy" className="hover:underline">Privacy policy</Link>
+            </p>
             <p className="mt-5 text-center text-[16px] text-[#13284f] dark:text-sand-100">
               {isLogin ? 'Don’t have an account?' : 'Already have an account?'}{' '}
               <button type="button" onClick={() => switchMode(isLogin ? 'register' : 'login')} className="font-semibold text-[#f26a0a] hover:underline">

@@ -22,7 +22,7 @@ export default function Footer() {
         <FooterCol title="Discover" links={[['/explore', 'All destinations'], ...MODULES.slice(half).map((m) => [m.path, m.name])]} />
         <FooterCol
           title="About"
-          links={[['/about', 'About us'], ['/contact', 'Contact'], ['/login', 'Log in / Sign up'], ['/dashboard', 'My trips']]}
+          links={[['/about', 'About us'], ['/contact', 'Contact'], ['/privacy', 'Privacy policy'], ['/login', 'Log in / Sign up'], ['/dashboard', 'My trips']]}
         />
       </div>
       <div className="border-t border-sand-300 dark:border-ink-700">
