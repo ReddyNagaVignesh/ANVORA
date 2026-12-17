@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Plane } from 'lucide-react';
-import { Field, Alert, Spinner } from '../components/ui.jsx';
+import { useId, useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { BedDouble, Bus, CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, MapPin, Plus, ShieldCheck, User, UtensilsCrossed } from 'lucide-react';
+import { Alert, Spinner } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
@@ -23,275 +23,204 @@ export function validateAuth(mode, f) {
   return e;
 }
 
-// "Welcome" in some of India's languages. The panel cycles through them, one at a time.
-const WELCOMES = [
-  { text: 'स्वागत है', lang: 'Hindi', code: 'hi' },
-  { text: 'స్వాగతం', lang: 'Telugu', code: 'te' },
-  { text: 'வணக்கம்', lang: 'Tamil', code: 'ta' },
-  { text: 'স্বাগতম', lang: 'Bengali', code: 'bn' },
-  { text: 'ಸುಸ್ವಾಗತ', lang: 'Kannada', code: 'kn' },
-  { text: 'സ്വാഗതം', lang: 'Malayalam', code: 'ml' },
-  { text: 'स्वागत आहे', lang: 'Marathi', code: 'mr' },
-  { text: 'સ્વાગત છે', lang: 'Gujarati', code: 'gu' },
-  { text: 'ਜੀ ਆਇਆਂ ਨੂੰ', lang: 'Punjabi', code: 'pa' },
-  { text: 'ସ୍ୱାଗତ', lang: 'Odia', code: 'or' },
-  { text: 'خوش آمدید', lang: 'Urdu', code: 'ur', rtl: true },
-  { text: 'Welcome', lang: 'English', code: 'en' },
+const NAVY = '#13284f';
+const ORANGE = '#f08a24';
+
+const FEATURES = [
+  { icon: MapPin, label: 'Tourist Places & Guides' },
+  { icon: Bus, label: 'Transport Options' },
+  { icon: Plus, label: 'Nearby Hospitals', red: true },
+  { icon: BedDouble, label: 'Accommodation' },
+  { icon: UtensilsCrossed, label: 'Food & Shopping' },
+  { icon: ShieldCheck, label: 'Safety Assistance' },
 ];
 
-/** Index into WELCOMES that moves on every few seconds, and stays still for people who ask for less motion. */
-function useWelcome(interval = 2800) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (reduce?.matches) return undefined;
-    const id = setInterval(() => {
-      if (!document.hidden) setI((n) => (n + 1) % WELCOMES.length);
-    }, interval);
-    return () => clearInterval(id);
-  }, [interval]);
-  return WELCOMES[i];
-}
-
-/** A petal shape pointing up from the centre, from radius r1 to r2. */
-const petal = (r1, r2, w) => `M0 ${-r1} Q${w} ${-(r1 + r2) / 2} 0 ${-r2} Q${-w} ${-(r1 + r2) / 2} 0 ${-r1}Z`;
-const around = (n, offset = 0) => Array.from({ length: n }, (_, k) => offset + (360 / n) * k);
-
-/** A rangoli: rings of petals and dots that bloom in one after another, the outer rings turning slowly in opposite directions. */
-function Rangoli({ compact = false }) {
+/** The ANVORA mark: an "A" with a map pin, a swoosh, a small skyline and a plane on the ring. */
+function LogoMark({ className = '' }) {
   return (
-    <g className="rangoli">
-      {!compact && (
-        <>
-          <g className="rg-ring" style={{ '--i': 5 }}>
-            <g className="rg-spin rg-slow-rev">
-              {around(36).map((a) => <circle key={a} cx="0" cy="-200" r="2.6" transform={`rotate(${a})`} className="rg-dot" />)}
-              <circle r="188" className="rg-line" strokeDasharray="2 7" />
-            </g>
-          </g>
-          <g className="rg-ring" style={{ '--i': 4 }}>
-            <g className="rg-spin rg-slow">
-              {around(24).map((a) => <path key={a} d={petal(138, 178, 10)} transform={`rotate(${a})`} className="rg-outline" />)}
-            </g>
-          </g>
-          <g className="rg-ring" style={{ '--i': 3 }}>
-            <g className="rg-spin rg-mid-rev">
-              {around(24, 7.5).map((a) => <circle key={a} cx="0" cy="-128" r="3.4" transform={`rotate(${a})`} className="rg-indigo" />)}
-            </g>
-          </g>
-        </>
-      )}
-      <g className="rg-ring" style={{ '--i': 2 }}>
-        <g className="rg-spin rg-mid">
-          {around(16).map((a) => <path key={a} d={petal(76, 118, 15)} transform={`rotate(${a})`} className="rg-peacock" />)}
-        </g>
+    <svg viewBox="0 0 120 120" className={`ml-logo ${className}`} aria-hidden="true">
+      <circle cx="60" cy="60" r="50" className="ml-logo-ring" fill="none" stroke={ORANGE} strokeWidth="5" strokeLinecap="round" strokeDasharray="250 64" pathLength="314" transform="rotate(-60 60 60)" />
+      <path d="M33 98 L58 24 L64 24 L89 98 L77 98 L61 47 L45 98 Z" fill={NAVY} className="ml-navy" />
+      <path d="M61 36 c-6 0 -10 4.5 -10 10 c0 7 10 17 10 17 s10 -10 10 -17 c0 -5.5 -4 -10 -10 -10 z" fill={ORANGE} />
+      <circle cx="61" cy="46" r="3.6" fill="#fff" />
+      <path d="M14 76 C 40 58, 80 52, 108 44 C 84 58, 48 66, 22 82 Z" fill={NAVY} className="ml-navy" />
+      <path d="M18 80 C 44 64, 80 56, 104 47" fill="none" stroke={ORANGE} strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M38 98 V92 H42 V88 H44 V92 H47 V86 Q50 80 53 86 V92 H56 V84 L58 80 L60 84 V92 H64 V89 Q67 85 70 89 V92 H74 V87 H76 V92 H82 V98 Z" fill={NAVY} className="ml-navy" opacity="0.85" />
+      <g className="ml-logo-plane">
+        <path d="M0 0 L14 -4 L18 -12 L21 -12 L19 -3 L26 -5 L28 -9 L30 -9 L29 -3 L30 3 L28 3 L26 -1 L19 1 L21 10 L18 10 L14 2 Z" fill={NAVY} className="ml-navy" transform="translate(86 14) rotate(-28) scale(0.9)" />
       </g>
-      <g className="rg-ring" style={{ '--i': 1 }}>
-        <g className="rg-spin rg-fast-rev">
-          {around(8, 22.5).map((a) => <path key={a} d={petal(18, 60, 17)} transform={`rotate(${a})`} className="rg-saffron" />)}
-          {around(8).map((a) => <path key={a} d={petal(16, 72, 23)} transform={`rotate(${a})`} className="rg-marigold" />)}
-        </g>
-      </g>
-      <g className="rg-ring" style={{ '--i': 0 }}>
-        <circle r="17" className="rg-rose" />
-        <circle r="7" className="rg-centre" />
-      </g>
-    </g>
+    </svg>
   );
 }
 
-/** A palm tree drawn with strokes: a leaning trunk and drooping fronds. */
-function Palm({ x, h, lean }) {
-  const tx = x + lean;
-  const ty = 612 - h;
-  return (
-    <g className="sil-stroke">
-      <path d={`M${x} 612 Q${x + lean * 0.2} ${612 - h * 0.6} ${tx} ${ty}`} strokeWidth="4" />
-      {[-36, -26, -14, 12, 24, 34, 2].map((dx, k) => (
-        <path key={k} d={`M${tx} ${ty} Q${tx + dx * 0.6} ${ty - 12 + Math.abs(dx) * 0.1} ${tx + dx} ${ty + 6 + Math.abs(dx) * 0.25}`} strokeWidth="3" />
-      ))}
-    </g>
-  );
-}
-
-// Clay lamps floating on the water: position, how far they drift and how fast.
-const DIYAS = [
-  { x: 70, y: 652, dur: 11, delay: 0 },
-  { x: 175, y: 670, dur: 14, delay: -5 },
-  { x: 300, y: 658, dur: 12, delay: -2 },
-  { x: 420, y: 672, dur: 15, delay: -8 },
-  { x: 520, y: 650, dur: 10, delay: -3 },
-];
-
-// Marigold petals drifting down the panel.
-const PETALS = Array.from({ length: 12 }, (_, k) => ({
-  left: `${(k * 37 + 5) % 96}%`,
-  dur: `${11 + ((k * 7) % 9)}s`,
-  delay: `${-((k * 13) % 17)}s`,
-  drift: `${((k % 2 ? 1 : -1) * (30 + ((k * 11) % 50)))}px`,
-  size: `${9 + ((k * 5) % 7)}px`,
-}));
-
-// Snowy peaks along the Himalayan ridge behind the sun.
-const PEAKS = [[110, 480], [160, 470], [330, 470], [395, 455], [550, 490]];
-
-/**
- * India at dawn: a rangoli sun rising behind the Himalaya, a skyline of temples, domes, stupas, spires and an arch
- * side by side, lamps floating on the river, and a welcome that changes language every few seconds.
- */
-function IndiaPanel({ welcome }) {
-  const ref = useRef(null);
-  const onMove = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
-    ref.current.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
-  };
-  const onLeave = () => {
-    ref.current.style.setProperty('--mx', '0');
-    ref.current.style.setProperty('--my', '0');
-  };
-
-  return (
-    <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave} className="india relative hidden overflow-hidden border-r border-sand-300 lg:block dark:border-ink-800" aria-hidden="true">
-      <svg className="absolute inset-0 size-full" viewBox="0 0 600 700" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <radialGradient id="in-sun" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" className="in-sun-core" />
-            <stop offset="70%" className="in-sun-mid" />
-            <stop offset="100%" className="in-sun-edge" />
-          </radialGradient>
-          <radialGradient id="in-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" className="in-glow-core" />
-            <stop offset="100%" className="in-glow-edge" />
-          </radialGradient>
-          <linearGradient id="in-water" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" className="in-water-top" />
-            <stop offset="100%" className="in-water-bottom" />
-          </linearGradient>
-          <radialGradient id="in-flame" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#ffd88a" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#ffb347" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* The sun and its rangoli halo */}
-        <g className="layer" style={{ '--depth': 10 }}>
-          <circle cx="300" cy="540" r="260" fill="url(#in-glow)" className="in-glow" />
-          <circle cx="300" cy="540" r="96" fill="url(#in-sun)" />
-          <g transform="translate(300 540)"><Rangoli /></g>
-        </g>
-
-        {/* Birds crossing the morning sky */}
-        <g className="birds">
-          {[[0, 0], [22, 10], [-18, 14]].map(([dx, dy], k) => (
-            <path key={k} d={`M${dx} ${dy} q5 -5 9 0 q4 -5 9 0`} className="bird sil-stroke" strokeWidth="1.6" style={{ animationDelay: `${-k * 0.25}s` }} />
-          ))}
-        </g>
-
-        {/* Himalaya */}
-        <g className="layer" style={{ '--depth': 16 }}>
-          <path className="in-hill" d="M0 612 L0 540 L40 520 L70 535 L110 480 L135 500 L160 470 L200 515 L240 495 L280 525 L330 470 L360 490 L395 455 L430 500 L470 485 L510 520 L550 490 L600 515 L600 612 Z" />
-          {PEAKS.map(([x, y]) => (
-            <path key={x} className="in-snow" d={`M${x - 12} ${y + 14} L${x} ${y} L${x + 13} ${y + 15} L${x + 5} ${y + 11} L${x - 2} ${y + 16} L${x - 7} ${y + 11} Z`} />
-          ))}
-        </g>
-
-        {/* Many faiths and histories on one skyline */}
-        <g className="layer" style={{ '--depth': 26 }}>
-          <g className="sil">
-            {/* Temple with its tower and a small flag */}
-            <path d="M100 612 V596 L112 588 L124 596 V612 Z" />
-            <path d="M118 612 V586 H126 V578 H134 C136 548 146 520 156 500 L158 492 H162 L164 500 C174 520 184 548 186 578 H194 V586 H202 V612 Z" />
-            <ellipse cx="160" cy="490" rx="7" ry="3" />
-            <path d="M157 488 Q160 477 163 488 Z" />
-            <rect x="159.4" y="462" width="1.2" height="18" />
-            <path className="flag" d="M160.6 462 L172 465.5 L160.6 469 Z" />
-            {/* Dome with minarets */}
-            <path d="M228 612 V600 H342 V612 Z" />
-            <path fillRule="evenodd" d="M248 600 V556 H322 V600 Z M276 600 V582 Q285 570 294 582 V600 Z" />
-            <path d="M252 556 C252 532 268 521 285 513 C302 521 318 532 318 556 Z" />
-            <rect x="284" y="500" width="2" height="14" />
-            <path d="M236 600 V530 H242 V600 Z M233 556 H245 V559 H233 Z M234 530 Q239 517 244 530 Z" />
-            <path d="M328 600 V530 H334 V600 Z M325 556 H337 V559 H325 Z M326 530 Q331 517 336 530 Z" />
-            {/* Stupa */}
-            <path d="M360 612 V604 H420 V612 Z" />
-            <path d="M364 604 A26 26 0 0 1 416 604 Z" />
-            <path d="M384 579 V571 H396 V579 Z M388 571 V552 H392 V571 Z M382 566 H398 V568 H382 Z M384 561 H396 V563 H384 Z M386 556 H394 V558 H386 Z" />
-            {/* Steepled hall */}
-            <path fillRule="evenodd" d="M436 612 V572 H464 V612 Z M447 600 V590 Q450 584 453 590 V600 Z" />
-            <path d="M444 572 V552 H456 V572 Z M442 552 L450 522 L458 552 Z" />
-            {/* Memorial arch */}
-            <path d="M490 612 V560 H540 V612 H528 V586 Q515 570 502 586 V612 Z" />
-            <path d="M486 560 V552 H544 V560 Z M505 552 Q515 540 525 552 Z" />
-            <rect x="0" y="608" width="600" height="6" />
+/** India Gate, the Taj Mahal and a South Indian gopuram by the water, with trees and a reflection. */
+function Monuments({ className = 'absolute inset-x-0 bottom-0 h-[60%] w-full' }) {
+  const u = useId().replace(/:/g, '');
+  const scene = (
+    <>
+      {/* India Gate */}
+      <g>
+        <path d="M70 300 V172 H82 V164 H198 V172 H210 V300 H170 V222 Q140 190 110 222 V300 Z" fill={`url(#${u}ml-sandstone)`} />
+        <path d="M76 172 H204 V180 H76 Z M92 150 H188 V164 H92 Z M108 140 H172 V150 H108 Z" fill="#c26d3f" />
+        <path d="M122 140 Q140 118 158 140 Z" fill="#b65f33" />
+        <path d="M110 222 Q140 190 170 222" fill="none" stroke="#9c4d27" strokeWidth="2" />
+        <path d="M84 188 H196" stroke="#a9572f" strokeWidth="1.5" />
+      </g>
+      {/* Taj Mahal */}
+      <g>
+        <rect x="236" y="288" width="270" height="14" fill="#e9d3bd" />
+        <path d="M290 288 V196 H452 V288 Z" fill={`url(#${u}ml-marble)`} />
+        <path d="M352 288 V222 Q371 196 390 222 V288 Z" fill="#c9b19b" />
+        <path d="M300 288 V246 Q310 234 320 246 V288 Z M422 288 V246 Q432 234 442 246 V288 Z M300 232 V212 Q310 202 320 212 V232 Z M422 232 V212 Q432 202 442 212 V232 Z" fill="#d6c0aa" />
+        <rect x="344" y="182" width="54" height="16" fill="#efe0d0" />
+        <path d="M371 98 C 340 110, 330 150, 344 184 H398 C 412 150, 402 110, 371 98 Z" fill={`url(#${u}ml-dome)`} />
+        <path d="M371 98 V80" stroke="#c9a46a" strokeWidth="2.5" />
+        <circle cx="371" cy="84" r="3" fill="#c9a46a" />
+        {[318, 424].map((x) => (
+          <g key={x}>
+            <rect x={x - 12} y="180" width="24" height="16" fill="#efe0d0" />
+            <path d={`M${x} 156 C ${x - 14} 162, ${x - 14} 176, ${x - 10} 182 H${x + 10} C ${x + 14} 176, ${x + 14} 162, ${x} 156 Z`} fill={`url(#${u}ml-dome)`} />
           </g>
-          <Palm x={30} h={70} lean={10} />
-          <Palm x={68} h={54} lean={-8} />
-          <Palm x={565} h={64} lean={-10} />
-          <Palm x={590} h={48} lean={6} />
-        </g>
-
-        {/* The river, with a boat and floating lamps */}
-        <g className="layer" style={{ '--depth': 34 }}>
-          <rect x="0" y="612" width="600" height="90" fill="url(#in-water)" />
-          {[[60, 630, 70], [260, 645, 110], [430, 634, 80], [150, 680, 90], [470, 676, 60]].map(([x, y, w], k) => (
-            <path key={k} d={`M${x} ${y} h${w}`} className="shimmer" style={{ animationDelay: `${-k * 1.3}s` }} />
-          ))}
-          <g transform="translate(0 642)">
-            <g className="boat">
-              <path className="sil" d="M0 0 Q22 10 46 0 Z" />
-              <path className="boat-sail" d="M22 -1 V-26 L36 -3 Z" />
-            </g>
-          </g>
-          {DIYAS.map((d) => (
-            <g key={d.x} transform={`translate(${d.x} ${d.y})`}>
-              <g className="diya" style={{ animationDuration: `${d.dur}s`, animationDelay: `${d.delay}s` }}>
-                <circle cy="-7" r="13" fill="url(#in-flame)" className="diya-glow" />
-                <path d="M-9 0 Q0 8 9 0 Q0 2.5 -9 0 Z" className="diya-bowl" />
-                <path d="M0 -1.5 Q3 -6 0 -12 Q-3 -6 0 -1.5 Z" className="diya-flame" />
-              </g>
-            </g>
-          ))}
-        </g>
-      </svg>
-
-      {/* Marigold petals */}
-      <div className="petals absolute inset-0 overflow-hidden">
-        {PETALS.map((p, k) => (
-          <span key={k} className="petal" style={{ left: p.left, width: p.size, height: p.size, '--dur': p.dur, '--delay': p.delay, '--drift': p.drift }} />
         ))}
-      </div>
-
-      {/* The welcome */}
-      <div className="india-title absolute inset-x-0 top-[8%] px-10 text-center">
-        <p className="small-caps text-sm tracking-[0.3em] text-marigold-700 dark:text-marigold-300">भारत · India</p>
-        <div className="mt-3 grid h-[clamp(3.6rem,7vw,5.6rem)] place-items-center overflow-hidden">
-          <p key={welcome.code} lang={welcome.code} dir={welcome.rtl ? 'rtl' : 'ltr'} className="welcome-word font-display text-[clamp(2.6rem,5.2vw,4.6rem)] leading-tight text-ink-900 dark:text-white">{welcome.text}</p>
-        </div>
-        <p key={`${welcome.code}-l`} className="welcome-lang font-mono text-[11px] tracking-widest text-ink-500 uppercase dark:text-ink-300">{welcome.lang === 'English' ? 'One welcome, many languages' : `Welcome · ${welcome.lang}`}</p>
-        <p className="mt-6 font-display text-2xl text-ink-800 italic dark:text-sand-100" lang="sa">अतिथि देवो भव</p>
-        <p className="mt-1 text-sm text-ink-600 dark:text-ink-300">The guest is God. Every traveller is welcome here.</p>
-      </div>
-
-      <p className="absolute inset-x-0 bottom-4 text-center font-mono text-[10px] tracking-[0.25em] text-sand-100/80 uppercase">Vasudhaiva Kutumbakam · The world is one family</p>
-    </div>
+        {[250, 492].map((x) => (
+          <g key={x}>
+            <rect x={x - 5} y="150" width="10" height="138" fill={`url(#${u}ml-marble)`} />
+            <path d={`M${x - 8} 186 H${x + 8} M${x - 8} 222 H${x + 8} M${x - 8} 258 H${x + 8}`} stroke="#d8c3ad" strokeWidth="3" />
+            <path d={`M${x - 8} 152 Q${x} 136 ${x + 8} 152 Z`} fill="#efe0d0" />
+          </g>
+        ))}
+      </g>
+      {/* Gopuram */}
+      <g>
+        {Array.from({ length: 8 }, (_, k) => {
+          const w = 120 - k * 12;
+          const y = 300 - 26 - k * 22;
+          return <rect key={k} x={640 - w / 2} y={y} width={w} height={k === 0 ? 26 : 22} fill={k % 2 ? `url(#${u}ml-gopuram-b)` : `url(#${u}ml-gopuram)`} />;
+        })}
+        <path d="M612 300 V266 Q640 236 668 266 V300 Z" fill="#6b2f1c" />
+        <path d="M590 102 H690 Q684 86 640 82 Q596 86 590 102 Z" fill="#b8552e" />
+        {[600, 620, 640, 660, 680].map((x) => <path key={x} d={`M${x} 82 V70`} stroke="#d39a4a" strokeWidth="3" strokeLinecap="round" />)}
+        {Array.from({ length: 7 }, (_, k) => (
+          <path key={k} d={`M${640 - (108 - k * 12) / 2} ${270 - k * 22} H${640 + (108 - k * 12) / 2}`} stroke="#f4c79a" strokeWidth="1.5" strokeDasharray="3 4" opacity="0.7" />
+        ))}
+      </g>
+      {/* Trees */}
+      <g fill={`url(#${u}ml-tree)`}>
+        <ellipse cx="30" cy="286" rx="50" ry="34" />
+        <ellipse cx="226" cy="290" rx="34" ry="20" />
+        <ellipse cx="530" cy="286" rx="44" ry="26" />
+        <ellipse cx="575" cy="292" rx="34" ry="18" />
+        <ellipse cx="740" cy="280" rx="70" ry="40" />
+        <ellipse cx="290" cy="296" rx="40" ry="12" />
+        <ellipse cx="455" cy="296" rx="40" ry="12" />
+      </g>
+      <rect x="0" y="298" width="800" height="6" fill="#3f6a3a" />
+    </>
   );
-}
 
-/** On phones the big panel is hidden, so a small rangoli and the changing welcome sit above the form instead. */
-function IndiaStrip({ welcome }) {
   return (
-    <div className="india-strip mb-5 flex items-center gap-4 lg:hidden" aria-hidden="true">
-      <svg viewBox="-125 -125 250 250" className="size-16 shrink-0">
-        <Rangoli compact />
+    <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${u}ml-sandstone`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e9a36f" /><stop offset="1" stopColor="#b8643a" /></linearGradient>
+        <linearGradient id={`${u}ml-marble`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff8ef" /><stop offset="1" stopColor="#e6cfba" /></linearGradient>
+        <linearGradient id={`${u}ml-dome`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fffaf3" /><stop offset="0.6" stopColor="#f2e3d2" /><stop offset="1" stopColor="#d9bfa6" /></linearGradient>
+        <linearGradient id={`${u}ml-gopuram`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#d27a48" /><stop offset="1" stopColor="#9c4527" /></linearGradient>
+        <linearGradient id={`${u}ml-gopuram-b`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#e39a62" /><stop offset="1" stopColor="#b25a33" /></linearGradient>
+        <radialGradient id={`${u}ml-tree`} cx="0.4" cy="0.3"><stop offset="0" stopColor="#6f9a4f" /><stop offset="1" stopColor="#2f5a2e" /></radialGradient>
+        <linearGradient id={`${u}ml-water`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fb6d9" /><stop offset="1" stopColor="#4f7fb3" /></linearGradient>
+        <linearGradient id={`${u}ml-reflect-fade`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.55" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <mask id={`${u}ml-reflect-mask`}><rect x="0" y="304" width="800" height="120" fill={`url(#${u}ml-reflect-fade)`} /></mask>
+      </defs>
+      <g className="ml-monuments">{scene}</g>
+      <rect x="0" y="304" width="800" height="120" fill={`url(#${u}ml-water)`} />
+      <g mask={`url(#${u}ml-reflect-mask)`}>
+        <g transform="translate(0 608) scale(1 -1)">{scene}</g>
+      </g>
+      {[[60, 330, 120], [300, 350, 180], [560, 336, 140], [150, 380, 160], [480, 396, 200]].map(([x, y, w], k) => (
+        <path key={k} d={`M${x} ${y} h${w}`} className="ml-ripple" style={{ animationDelay: `${-k * 1.1}s` }} />
+      ))}
+    </svg>
+  );
+}
+
+/** The left half: sky, clouds, a plane and birds, the headline and the list of what the guide covers. */
+function Hero() {
+  return (
+    <section className="ml-hero relative hidden overflow-hidden lg:block" aria-label="About ANVORA">
+      <div className="ml-cloud ml-cloud-a" />
+      <div className="ml-cloud ml-cloud-b" />
+      <div className="ml-cloud ml-cloud-c" />
+
+      <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 800 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+        <path d="M420 250 C 520 300, 640 240, 790 120" className="ml-trail" pathLength="1" />
+        <g className="ml-plane">
+          <path d="M0 0 L46 -8 L60 -30 L68 -30 L62 -6 L86 -10 L92 -20 L98 -20 L95 -6 L98 6 L92 6 L86 -2 L62 2 L68 26 L60 26 L46 4 Z" fill="#1d3a66" transform="translate(-50 0)" />
+        </g>
+        <g className="ml-birds">
+          {[[0, 0, 1], [34, 18, 0.8], [70, 36, 0.6]].map(([x, y, s], k) => (
+            <g key={k} transform={`translate(${x} ${y}) scale(${s})`}>
+              <path d="M0 0 q8 -8 15 0 q7 -8 15 0" className="ml-bird" style={{ animationDelay: `${-k * 0.3}s` }} />
+            </g>
+          ))}
+        </g>
       </svg>
-      <div className="min-w-0">
-        <p key={welcome.code} lang={welcome.code} dir={welcome.rtl ? 'rtl' : 'ltr'} className="welcome-word truncate font-display text-3xl text-ink-900 dark:text-white">{welcome.text}</p>
-        <p className="text-xs text-ink-500 dark:text-ink-300"><span lang="sa">अतिथि देवो भव</span> · The guest is God</p>
+
+      <Monuments />
+
+      <div className="relative z-10 px-12 pt-10 xl:px-16">
+        <div className="ml-in flex items-center gap-4" style={{ '--d': 0 }}>
+          <LogoMark className="size-24 shrink-0 xl:size-28" />
+          <p className="text-lg font-semibold xl:text-xl" style={{ color: NAVY }}>
+            Discover <span style={{ color: ORANGE }}>•</span> Explore <span style={{ color: ORANGE }}>•</span> Experience
+          </p>
+        </div>
+        <h2 className="ml-in mt-6 text-[clamp(2.2rem,3.4vw,3.2rem)] leading-[1.08]" style={{ '--d': 1, color: NAVY }}>
+          <span className="block font-medium">Your Smart</span>
+          <span className="block font-bold">Travel Companion</span>
+        </h2>
+        <svg viewBox="0 0 300 16" className="ml-swoosh mt-2 h-4 w-64" aria-hidden="true">
+          <path d="M2 12 C 80 2, 200 2, 298 8" pathLength="1" />
+        </svg>
+        <p className="ml-in mt-5 max-w-xs text-lg leading-snug font-medium" style={{ '--d': 2, color: NAVY }}>
+          Explore India with ease. Find everything you need, all in one place!
+        </p>
+        <ul className="mt-6 space-y-2.5">
+          {FEATURES.map(({ icon: Icon, label, red }, k) => (
+            <li key={label} className="ml-chip flex w-fit items-center gap-3 rounded-full bg-white/70 py-1.5 pr-5 pl-1.5 text-sm font-medium shadow-sm backdrop-blur-sm" style={{ '--d': k, color: NAVY }}>
+              <span className={`grid size-8 place-items-center rounded-full ${red ? 'bg-red-600 text-white' : 'bg-white'}`}>
+                <Icon className="size-4" strokeWidth={red ? 3.2 : 2} aria-hidden="true" />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
+
+      <p className="ml-motto absolute right-10 bottom-24 z-10 -rotate-6 text-right font-display text-4xl leading-tight text-white italic xl:right-14" aria-hidden="true">
+        Travel Smart...
+        <br />
+        <span className="mr-8 inline-block">Travel Safe...</span>
+      </p>
+    </section>
+  );
+}
+
+/** A pill-shaped input with an icon on the left, a hidden label for screen readers and an error line below. */
+function IconField({ id, label, icon: Icon, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <div className={`relative flex items-center rounded-2xl border bg-white transition-colors focus-within:border-[#f08a24] focus-within:ring-2 focus-within:ring-[#f08a24]/25 dark:bg-ink-950 ${error ? 'border-red-500' : 'border-slate-200 dark:border-ink-700'}`}>
+        <Icon className="pointer-events-none absolute left-4 size-5 text-[#13284f] dark:text-sand-100" aria-hidden="true" />
+        {children}
+      </div>
+      {error && <p id={`${id}-error`} role="alert" className="mt-1.5 pl-2 text-xs font-medium text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }
+
+const inputClass = 'w-full rounded-2xl bg-transparent py-3.5 pr-4 pl-12 text-[15px] text-[#13284f] placeholder:text-slate-400 focus:outline-none dark:text-white';
+const socialClass = 'flex cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-2.5 text-sm text-[#13284f] opacity-75 dark:border-ink-700 dark:bg-ink-800 dark:text-sand-100';
 
 export default function Login() {
   const { user, login, register } = useAuth();
@@ -304,7 +233,6 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false);
   const [showPw, setShowPw] = useState(false);
   useDocumentTitle(mode === 'login' ? 'Log in' : 'Create account');
-  const welcome = useWelcome();
 
   const redirectTo = location.state?.from || '/dashboard';
   if (user && !submitting) return <Navigate to={redirectTo} replace />;
@@ -338,99 +266,141 @@ export default function Login() {
     }
   };
 
-  const passenger = (mode === 'register' && form.name.trim()) || (form.email.includes('@') ? form.email.split('@')[0] : 'Guest');
+  const isLogin = mode === 'login';
 
   return (
-    <div className="grid min-h-[calc(100vh-4rem)] lg:grid-cols-[1.1fr_1fr]">
-      <IndiaPanel welcome={welcome} />
+    <div className="ml-page relative grid min-h-[calc(100vh-4rem)] overflow-hidden lg:grid-cols-[1.12fr_1fr]">
+      <Hero />
 
-      <div className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md" data-reveal>
-        <IndiaStrip welcome={welcome} />
-        <div className="boarding-pass">
-          {/* Ticket header */}
-          <div className="flex items-center justify-between bg-ink-900 px-6 py-3 text-sand-50 dark:bg-sand-100 dark:text-ink-950">
-            <span className="small-caps text-sm tracking-widest">Boarding pass</span>
-            <Plane className="size-5 -rotate-45 text-marigold-400" aria-hidden="true" />
+      <div className="ml-right relative flex items-center justify-center px-4 pt-6 pb-24 sm:px-8 lg:pt-10 lg:pb-28">
+        <div className="relative z-10 w-full max-w-md">
+          {/* Phones: a short banner in place of the big picture */}
+          <div className="ml-in ml-hero relative mb-4 h-44 overflow-hidden rounded-[24px] shadow-md lg:hidden" style={{ '--d': 0 }} aria-hidden="true">
+            <div className="ml-cloud ml-cloud-a" />
+            <Monuments className="absolute inset-x-0 bottom-0 h-[78%] w-full" />
+            <div className="relative flex items-center gap-3 px-4 pt-3">
+              <LogoMark className="size-12 shrink-0" />
+              <div>
+                <p className="text-[11px] font-semibold text-[#13284f]">Discover <span style={{ color: ORANGE }}>•</span> Explore <span style={{ color: ORANGE }}>•</span> Experience</p>
+                <p className="text-base leading-tight font-bold text-[#13284f]">Your Smart Travel Companion</p>
+              </div>
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-2 border-x border-sand-300 bg-[#fffdf8] px-6 pt-5 font-mono text-[11px] text-ink-500 dark:border-ink-700 dark:bg-ink-900">
-            <span>PASSENGER<span className="block truncate text-sm text-ink-900 uppercase dark:text-white">{passenger}</span></span>
-            <span>FROM<span className="block text-sm text-ink-900 dark:text-white">HOME</span></span>
-            <span>TO<span className="block text-sm text-ink-900 dark:text-white">{mode === 'login' ? 'MY TRIPS' : 'NEW ACCOUNT'}</span></span>
-          </div>
 
-          <div className="border-x border-sand-300 bg-[#fffdf8] px-6 pt-5 pb-6 dark:border-ink-700 dark:bg-ink-900">
-            <h1 className="text-4xl text-ink-900 dark:text-white">{mode === 'login' ? 'Welcome back' : 'Join us'}</h1>
-            <p className="mt-1 text-sm text-ink-500 dark:text-ink-300">
-              {mode === 'login' ? 'Log in to open your saved trips.' : 'Free. Save plans and open them anywhere.'}
-            </p>
-
-            {location.state?.reason && <Alert type="info" className="mt-4">{location.state.reason}</Alert>}
-
-            <div className="mt-5 flex border-b border-sand-300 dark:border-ink-700" role="tablist">
-              {['login', 'register'].map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === m}
-                  onClick={() => switchMode(m)}
-                  className={`-mb-px border-b-2 px-4 py-2 text-sm transition-colors ${mode === m ? 'border-marigold-500 text-ink-900 dark:text-white' : 'border-transparent text-ink-500 hover:text-ink-900 dark:hover:text-white'}`}
-                >
-                  {m === 'login' ? 'Log in' : 'Sign up'}
-                </button>
-              ))}
+          <div className="ml-card relative overflow-hidden rounded-[28px] border border-white/80 bg-white/95 px-6 pt-5 pb-10 shadow-[0_30px_60px_-25px_rgba(19,40,79,0.45)] backdrop-blur sm:px-9 dark:border-ink-700 dark:bg-ink-900/95">
+            <div className="ml-card-corner" aria-hidden="true" />
+            <div className="relative flex justify-end">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#13284f] shadow-sm dark:border-ink-700 dark:bg-ink-800 dark:text-sand-100" title="The site is in English">
+                <Globe className="size-4" aria-hidden="true" /> English
+              </span>
             </div>
 
-            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-              {mode === 'register' && (
-                <Field label="Full name" htmlFor="name" error={errors.name}>
-                  <input id="name" className={`input ${errors.name ? 'input-error' : ''}`} value={form.name} onChange={(e) => update('name', e.target.value)} autoComplete="name" aria-invalid={Boolean(errors.name)} />
-                </Field>
+            <div className="relative text-center">
+              <LogoMark className="mx-auto -mt-3 hidden size-24 sm:block" />
+              <h1 className="ml-up mt-1 text-[2rem] font-bold text-[#13284f] dark:text-white" style={{ '--d': 1 }}>{isLogin ? 'Welcome Back!' : 'Create Your Account'}</h1>
+              <p className="ml-up mt-1 text-[15px] text-[#13284f]/80 dark:text-ink-300" style={{ '--d': 2 }}>{isLogin ? 'Login to continue your journey' : 'Free. Save your trips and open them anywhere'}</p>
+              <span className="ml-underline mx-auto mt-2 block h-[3px] w-28 rounded-full bg-gradient-to-r from-[#f08a24] to-[#f6b35c]" aria-hidden="true" />
+            </div>
+
+            {location.state?.reason && <Alert type="info" className="mt-5">{location.state.reason}</Alert>}
+
+            <form onSubmit={handleSubmit} noValidate className="relative mt-6 space-y-4">
+              {!isLogin && (
+                <div className="ml-up" style={{ '--d': 3 }}>
+                  <IconField id="name" label="Full name" icon={User} error={errors.name}>
+                    <input id="name" className={inputClass} placeholder="Full name" value={form.name} onChange={(e) => update('name', e.target.value)} autoComplete="name" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} />
+                  </IconField>
+                </div>
               )}
-              <Field label="Email" htmlFor="email" error={errors.email}>
-                <input id="email" type="email" className={`input ${errors.email ? 'input-error' : ''}`} value={form.email} onChange={(e) => update('email', e.target.value)} autoComplete="email" aria-invalid={Boolean(errors.email)} />
-              </Field>
-              <Field label="Password" htmlFor="password" error={errors.password} hint={mode === 'register' ? 'At least 8 characters, with a letter and a number.' : undefined}>
-                <div className="relative">
+              <div className="ml-up" style={{ '--d': 3 }}>
+                <IconField id="email" label="Email address" icon={Mail} error={errors.email}>
+                  <input id="email" type="email" className={inputClass} placeholder="Email address" value={form.email} onChange={(e) => update('email', e.target.value)} autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} />
+                </IconField>
+              </div>
+              <div className="ml-up" style={{ '--d': 4 }}>
+                <IconField id="password" label="Password" icon={Lock} error={errors.password}>
                   <input
                     id="password"
                     type={showPw ? 'text' : 'password'}
-                    className={`input pr-11 ${errors.password ? 'input-error' : ''}`}
+                    className={`${inputClass} pr-12`}
+                    placeholder="Password"
                     value={form.password}
                     onChange={(e) => update('password', e.target.value)}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
                     aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? 'password-error' : undefined}
                   />
-                  <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute inset-y-0 right-0 grid w-11 place-items-center text-ink-400 hover:text-ink-700" aria-label={showPw ? 'Hide password' : 'Show password'}>
-                    {showPw ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  <button type="button" onClick={() => setShowPw((s) => !s)} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-slate-500 hover:text-[#13284f] dark:hover:text-white" aria-label={showPw ? 'Hide password' : 'Show password'}>
+                    {showPw ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
                   </button>
+                </IconField>
+                {!isLogin && !errors.password && <p className="mt-1.5 pl-2 text-xs text-slate-500 dark:text-ink-300">At least 8 characters, with a letter and a number.</p>}
+              </div>
+              {!isLogin && (
+                <div className="ml-up" style={{ '--d': 5 }}>
+                  <IconField id="confirm" label="Confirm password" icon={Lock} error={errors.confirm}>
+                    <input id="confirm" type={showPw ? 'text' : 'password'} className={inputClass} placeholder="Confirm password" value={form.confirm} onChange={(e) => update('confirm', e.target.value)} autoComplete="new-password" aria-invalid={Boolean(errors.confirm)} aria-describedby={errors.confirm ? 'confirm-error' : undefined} />
+                  </IconField>
                 </div>
-              </Field>
-              {mode === 'register' && (
-                <Field label="Confirm password" htmlFor="confirm" error={errors.confirm}>
-                  <input id="confirm" type={showPw ? 'text' : 'password'} className={`input ${errors.confirm ? 'input-error' : ''}`} value={form.confirm} onChange={(e) => update('confirm', e.target.value)} autoComplete="new-password" aria-invalid={Boolean(errors.confirm)} />
-                </Field>
+              )}
+
+              {isLogin && (
+                <div className="ml-up flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-[#13284f] dark:text-sand-100" style={{ '--d': 5 }}>
+                  <span className="inline-flex items-center gap-2"><CheckCircle2 className="size-4 text-[#f08a24]" aria-hidden="true" /> You stay signed in on this device</span>
+                  <Link to="/contact" className="font-medium whitespace-nowrap hover:text-[#f08a24]">Forgot Password?</Link>
+                </div>
               )}
 
               {serverError && <Alert type="error">{serverError}</Alert>}
 
-              <button type="submit" className="btn-primary nudge w-full py-3" disabled={submitting}>
-                {submitting ? <Spinner className="size-4" /> : null}
-                {mode === 'login' ? 'Board' : 'Create account'} <span className="arrow">→</span>
-              </button>
+              <div className="ml-up" style={{ '--d': 6 }}>
+                <button type="submit" className="ml-login-btn flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-lg font-semibold text-white disabled:opacity-70" disabled={submitting}>
+                  {submitting ? <Spinner className="size-5" /> : null}
+                  {isLogin ? 'Login' : 'Create account'} <span className="ml-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
             </form>
-          </div>
 
-          {/* Tear-off stub */}
-          <div className="ticket-perforation relative h-4 border-x border-sand-300 bg-[#fffdf8] dark:border-ink-700 dark:bg-ink-900" aria-hidden="true" />
-          <div className="flex items-center justify-between border-x border-b border-sand-300 bg-[#fffdf8] px-6 py-3 dark:border-ink-700 dark:bg-ink-900" aria-hidden="true">
-            <span className="font-mono text-[11px] text-ink-500">SEAT · ANY WINDOW</span>
-            <span className="barcode h-8 w-32" />
+            <div className="ml-up relative mt-5" style={{ '--d': 7 }}>
+              <div className="flex items-center gap-3 text-sm text-slate-500 dark:text-ink-300">
+                <span className="h-px flex-1 bg-slate-200 dark:bg-ink-700" /> or <span className="h-px flex-1 bg-slate-200 dark:bg-ink-700" />
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <button type="button" disabled className={socialClass} title="Coming soon">
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z" /><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z" /><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z" /><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" /></svg>
+                  Google
+                </button>
+                <button type="button" disabled className={socialClass} title="Coming soon">
+                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true"><path fill="#F25022" d="M1 1h10v10H1z" /><path fill="#7FBA00" d="M13 1h10v10H13z" /><path fill="#00A4EF" d="M1 13h10v10H1z" /><path fill="#FFB900" d="M13 13h10v10H13z" /></svg>
+                  Microsoft
+                </button>
+              </div>
+              <p className="mt-2 text-center text-xs text-slate-500 dark:text-ink-300">Google and Microsoft sign-in are coming soon.</p>
+              <p className="mt-5 text-center text-[15px] text-[#13284f] dark:text-sand-100">
+                {isLogin ? 'Don’t have an account?' : 'Already have an account?'}{' '}
+                <button type="button" onClick={() => switchMode(isLogin ? 'register' : 'login')} className="font-semibold text-[#f08a24] hover:underline">
+                  {isLogin ? 'Sign Up' : 'Login'}
+                </button>
+              </p>
+            </div>
+
+            {/* Faint temple skyline along the foot of the card */}
+            <svg viewBox="0 0 400 60" className="pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full opacity-[0.09] dark:opacity-20" preserveAspectRatio="none" aria-hidden="true">
+              <path fill="#13284f" d="M0 60 V48 H20 V40 H26 V48 H40 V30 L46 18 L52 30 V48 H70 V42 Q80 30 90 42 V48 H110 V36 H116 V26 H122 V36 H128 V48 H150 V20 L156 8 L162 20 V48 H180 V40 Q195 24 210 40 V48 H230 V34 H236 V48 H250 V28 L256 14 L262 28 V48 H285 V38 Q298 28 311 38 V48 H330 V24 H334 V16 H338 V24 H342 V48 H360 V40 H372 V48 H400 V60 Z" />
+            </svg>
           </div>
-        </div>
         </div>
       </div>
+
+      {/* Navy wave with an orange edge across the foot of the page, and a compass */}
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full sm:h-24" aria-hidden="true">
+        <path d="M0 70 C 300 120, 640 40, 980 70 S 1360 40, 1440 20 V120 H0 Z" fill={ORANGE} />
+        <path d="M0 84 C 300 130, 640 54, 980 84 S 1360 56, 1440 36 V120 H0 Z" fill={NAVY} />
+      </svg>
+      <svg viewBox="-30 -30 60 60" className="ml-compass pointer-events-none absolute right-6 bottom-3 hidden size-16 sm:block" aria-hidden="true">
+        <circle r="22" fill="none" stroke="#9fb3d4" strokeWidth="1.5" />
+        <path d="M0 -28 L5 0 L0 28 L-5 0 Z M-28 0 L0 -5 L28 0 L0 5 Z" fill="#9fb3d4" />
+      </svg>
     </div>
   );
 }
