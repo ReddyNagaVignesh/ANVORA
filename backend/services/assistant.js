@@ -23,6 +23,7 @@ const ALIASES = {
   ranthambore: ['sawai madhopur'], gir: ['sasan gir'], thekkady: ['periyar'], lakshadweep: ['agatti'], pune: ['poona'],
   vijayawada: ['bezawada'], amaravati: ['amaravathi', 'amaravati stupa'], srisailam: ['mallikarjuna'],
   gandikota: ['grand canyon of india', 'belum caves'], rajahmundry: ['rajamahendravaram', 'papikondalu'],
+  kondaveedu: ['kondavid', 'kondaveedu fort'], suryalanka: ['bapatla beach'], kotappakonda: ['trikoteswara'],
 };
 
 const INTENTS = [

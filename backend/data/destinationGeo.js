@@ -113,6 +113,11 @@ export const GEO = {
   'lepakshi': { coordinates: { lat: 13.81, lng: 77.6 }, image: commons('Front_side_of_Veerabhadra_Temple,_Lepakshi.jpg') },
   'horsley-hills': { coordinates: { lat: 13.66, lng: 78.4 }, image: commons('Horsley_hills_HDR.jpg') },
   'rajahmundry': { coordinates: { lat: 17.0091, lng: 81.7784 }, image: commons('Sunset_at_Godavri.JPG') },
+  // Guntur region, added 17 Dec 2026.
+  'kondaveedu': { coordinates: { lat: 16.2545, lng: 80.2639 }, image: commons('Kondavid1.jpg') },
+  'mangalagiri': { coordinates: { lat: 16.4442, lng: 80.5731 }, image: commons('MANGALAGIRI_HILL,_ANDHRA_PRADESH_,INDIA.jpg') },
+  'suryalanka': { coordinates: { lat: 15.8345, lng: 80.5051 }, image: commons('Fishing_boat_near_Suryalanka_beach.jpg') },
+  'kotappakonda': { coordinates: { lat: 16.145, lng: 80.039 }, image: commons('Kotappakonda.jpg') },
 };
 
 export const geo = (slug) => {

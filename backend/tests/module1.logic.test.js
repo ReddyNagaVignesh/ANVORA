@@ -8,9 +8,9 @@ import { parseJsonObject, normalizePlan } from '../services/ai/index.js';
 
 const bySlug = (s) => destinations.find((d) => d.slug === s);
 
-test('dataset: 125 destinations, each with coordinates, attractions and foods', () => {
-  assert.equal(destinations.length, 125);
-  assert.equal(new Set(destinations.map((d) => d.slug)).size, 125);
+test('dataset: 129 destinations, each with coordinates, attractions and foods', () => {
+  assert.equal(destinations.length, 129);
+  assert.equal(new Set(destinations.map((d) => d.slug)).size, 129);
   const regions = new Set(['North', 'South', 'East', 'West', 'Central', 'North-East', 'Islands']);
   for (const d of destinations) {
     assert.ok(d.coordinates.lat > 6 && d.coordinates.lat < 37, `${d.slug} latitude within India`);

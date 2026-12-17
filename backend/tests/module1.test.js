@@ -62,7 +62,7 @@ t('health reports demo AI mode', async () => {
 t('destinations list, search and filter', async () => {
   const all = await api('/destinations');
   assert.equal(all.status, 200);
-  assert.equal(all.data.count, 125);
+  assert.equal(all.data.count, 129);
 
   const search = await api('/destinations?q=taj');
   assert.ok(search.data.destinations.some((d) => d.slug === 'agra'));
@@ -84,7 +84,7 @@ t('destinations filter by who they suit: children, adults or both', async () => 
   assert.ok(adults.data.destinations.every((d) => d.audience === 'adults'));
   assert.ok(adults.data.destinations.some((d) => d.slug === 'leh-ladakh'));
   assert.ok(both.data.destinations.some((d) => d.slug === 'agra'));
-  assert.equal(kids.data.count + adults.data.count + both.data.count, 125);
+  assert.equal(kids.data.count + adults.data.count + both.data.count, 129);
 
   const mixed = await api('/destinations?audience=both&category=beach&q=goa');
   assert.ok(mixed.data.destinations.some((d) => d.slug === 'goa'));

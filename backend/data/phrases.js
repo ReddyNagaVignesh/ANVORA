@@ -163,6 +163,7 @@ export const DESTINATION_LANGUAGES = {
   guwahati: ['hi', 'bn'], tawang: ['hi'], ziro: ['hi'], kohima: ['hi'], majuli: ['hi'], imphal: ['hi'], agartala: ['bn', 'hi'],
   vijayawada: ['te'], amaravati: ['te'], srisailam: ['te'], gandikota: ['te'], lepakshi: ['te', 'kn'],
   'horsley-hills': ['te', 'kn'], rajahmundry: ['te'],
+  kondaveedu: ['te'], mangalagiri: ['te'], suryalanka: ['te'], kotappakonda: ['te'],
 };
 
 /** Local-language notes for places whose own language is not in the list above. */
