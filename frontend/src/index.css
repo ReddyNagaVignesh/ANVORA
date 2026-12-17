@@ -204,89 +204,46 @@ html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
 .tb-label { font-family: var(--font-mono); font-size: 10px; fill: currentColor; opacity: 0.35; letter-spacing: 0.05em; }
 .dark .tb-plane { fill: var(--color-marigold-300); }
 
-/* ───────────── Login: smart travel companion ───────────── */
-.ml-page { font-family: var(--font-sans); background: linear-gradient(180deg, #f3f6fb 0%, #fbf7f1 100%); }
-.dark .ml-page { background: linear-gradient(180deg, var(--color-ink-950) 0%, #10151f 100%); }
-.ml-page h1, .ml-page h2 { font-family: var(--font-sans); letter-spacing: -0.02em; }
-.ml-right::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
-  background: radial-gradient(circle at 85% 15%, rgb(240 138 36 / 0.14), transparent 40%), radial-gradient(circle at 10% 90%, rgb(19 40 79 / 0.1), transparent 45%);
+/* ───────────── Login: India picture and sign-in card ───────────── */
+.lx-page { background: radial-gradient(circle at 15% 10%, rgb(247 148 29 / 0.12), transparent 40%), linear-gradient(180deg, #f3f6fb 0%, #fbf7f1 100%); }
+.dark .lx-page { background: radial-gradient(circle at 15% 10%, rgb(247 148 29 / 0.1), transparent 40%), linear-gradient(180deg, var(--color-ink-950) 0%, #10151f 100%); }
+.lx-page h1 { font-family: var(--font-sans); letter-spacing: -0.02em; }
+.lx-frame { animation: lx-frame 0.9s var(--ease) both; }
+@keyframes lx-frame { from { opacity: 0; transform: translateY(24px) scale(0.985); } }
+.lx-edge-fill { fill: #fff; }
+@media (min-width: 64rem) {
+  .lx-frame { --lx-h: clamp(560px, min(calc(100vh - 8rem), calc((100vw - 3rem - 440px) * 1.144)), 880px); height: var(--lx-h); }
+  .lx-picture { height: var(--lx-h); }
 }
+.dark .lx-edge-fill { fill: var(--color-ink-900); }
 
-/* The sky behind the monuments, from clear blue down to a warm horizon. */
-.ml-hero { background: linear-gradient(180deg, #6f9ee0 0%, #a9c8ef 34%, #f4d6b8 58%, #f6a96b 72%, #e98d56 80%); }
-.dark .ml-card .ml-navy { fill: #e8eefb; }
-.ml-hero .ml-monuments { filter: drop-shadow(0 6px 10px rgb(60 30 10 / 0.18)); }
+/* The picture breathes slowly; the sun glows, the water shimmers, birds cross and light runs over the icons. */
+.lx-zoom { animation: lx-breathe 26s ease-in-out infinite alternate; transform-origin: 45% 55%; }
+@keyframes lx-breathe { to { transform: scale(1.04); } }
+.lx-sun { background: radial-gradient(closest-side, rgb(255 246 214 / 0.9), rgb(255 214 140 / 0.35) 55%, transparent); mix-blend-mode: screen; animation: lx-sun 5s ease-in-out infinite; }
+@keyframes lx-sun { 50% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.25); } }
+.lx-shimmer { background: linear-gradient(90deg, transparent, rgb(255 236 200 / 0.75), transparent); mix-blend-mode: screen; opacity: 0; animation: lx-shimmer 6s ease-in-out infinite; }
+@keyframes lx-shimmer { 0%, 100% { opacity: 0; transform: translateX(-20%); } 50% { opacity: 1; transform: translateX(20%); } }
+.lx-birds { animation: lx-birds 22s linear infinite; }
+@keyframes lx-birds { from { transform: translateX(-12%); } to { transform: translateX(105%); } }
+.lx-bird { fill: none; stroke: #1d2b45; stroke-width: 2.2; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: lx-flap 0.8s ease-in-out infinite; }
+@keyframes lx-flap { 50% { transform: scaleY(0.3); } }
+.lx-sweep { background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%); background-size: 250% 100%; animation: lx-sweep 7s ease-in-out infinite 1.5s; }
+@keyframes lx-sweep { 0% { background-position: 120% 0; } 45%, 100% { background-position: -120% 0; } }
 
-.ml-cloud { position: absolute; border-radius: 999px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0)); filter: blur(2px); will-change: transform; }
-.ml-cloud::before, .ml-cloud::after { content: ''; position: absolute; border-radius: 999px; background: inherit; }
-.ml-cloud::before { width: 60%; height: 120%; left: 15%; top: -45%; }
-.ml-cloud::after { width: 45%; height: 95%; left: 48%; top: -25%; }
-.ml-cloud-a { width: 220px; height: 60px; top: 9%; left: 52%; animation: ml-drift 46s linear infinite; }
-.ml-cloud-b { width: 160px; height: 44px; top: 30%; left: 70%; opacity: 0.85; animation: ml-drift 60s linear infinite -20s; }
-.ml-cloud-c { width: 260px; height: 64px; top: 42%; left: 4%; opacity: 0.7; animation: ml-drift 72s linear infinite -40s; }
-@keyframes ml-drift { 0% { transform: translateX(-40vw); } 100% { transform: translateX(40vw); } }
-
-/* The plane climbs across the sky, drawing its contrail behind it. */
-.ml-plane { animation: ml-fly 14s var(--ease-io) infinite; }
-@keyframes ml-fly {
-  0% { transform: translate(380px, 275px) rotate(-6deg) scale(0.75); opacity: 0; }
-  8% { opacity: 1; }
-  50% { transform: translate(600px, 225px) rotate(-18deg) scale(0.9); }
-  92% { opacity: 1; }
-  100% { transform: translate(840px, 90px) rotate(-30deg) scale(1); opacity: 0; }
+/* The card's contents rise in one after another, and the logo floats. */
+.lx-up { animation: lx-rise 0.75s var(--ease) both; animation-delay: calc(var(--d, 0) * 90ms + 250ms); }
+@keyframes lx-rise { from { opacity: 0; transform: translateY(16px); } }
+.lx-logo { animation: lx-rise 0.75s var(--ease) 0.25s both, lx-float 4.5s ease-in-out 1.2s infinite; }
+@keyframes lx-float { 50% { transform: translateY(-6px); } }
+.lx-btn {
+  position: relative; overflow: hidden; background: linear-gradient(90deg, #ff9f1c 0%, #f7811a 50%, #f2600a 100%);
+  box-shadow: 0 14px 26px -14px rgb(242 106 10 / 0.85); transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
-.ml-trail { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.75; stroke-dasharray: 1; animation: ml-trail 14s var(--ease-io) infinite; }
-@keyframes ml-trail { 0% { stroke-dashoffset: 1; opacity: 0; } 10% { opacity: 0.75; } 100% { stroke-dashoffset: 0; opacity: 0.2; } }
-
-.ml-birds { animation: ml-birds 18s ease-in-out infinite alternate; }
-@keyframes ml-birds { from { transform: translate(470px, 70px); } to { transform: translate(620px, 40px); } }
-.ml-bird { fill: none; stroke: #1d3a66; stroke-width: 2.4; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: ml-flap 0.9s ease-in-out infinite; }
-@keyframes ml-flap { 50% { transform: scaleY(0.35); } }
-
-.ml-ripple { stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: ml-ripple 5.5s ease-in-out infinite; }
-@keyframes ml-ripple { 0%, 100% { opacity: 0; transform: translateX(-12px); } 50% { opacity: 0.55; transform: translateX(12px); } }
-
-/* Entry: words and cards rise into place one after another. */
-.ml-in, .ml-up { animation: ml-rise 0.8s var(--ease) both; animation-delay: calc(var(--d, 0) * 110ms + 100ms); }
-@keyframes ml-rise { from { opacity: 0; transform: translateY(18px); } }
-.ml-chip { animation: ml-chip 0.7s var(--ease) both; animation-delay: calc(var(--d, 0) * 90ms + 450ms); transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
-.ml-chip:hover { transform: translateX(6px); box-shadow: 0 8px 18px -10px rgb(19 40 79 / 0.5); }
-@keyframes ml-chip { from { opacity: 0; transform: translateX(-28px); } }
-.ml-swoosh path { fill: none; stroke: #f08a24; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; animation: ml-draw 1.1s var(--ease) 0.45s both; }
-@keyframes ml-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.ml-underline { transform-origin: center; animation: ml-grow 0.9s var(--ease) 0.4s both; }
-@keyframes ml-grow { from { transform: scaleX(0); } }
-.ml-motto { text-shadow: 0 2px 12px rgb(60 30 10 / 0.35); animation: ml-rise 1s var(--ease) 1s both; }
-
-/* The logo's ring draws itself and its little plane bobs. */
-.ml-logo-ring { stroke-dashoffset: 314; animation: ml-ring 1.4s var(--ease) 0.2s forwards; }
-@keyframes ml-ring { to { stroke-dashoffset: 0; } }
-.ml-logo-plane { animation: ml-bob 3.2s ease-in-out infinite; }
-@keyframes ml-bob { 50% { transform: translate(2px, -3px); } }
-
-/* The picture on the left drifts in slowly and keeps breathing. */
-.ml-photo-img { animation: ml-photo-in 1.1s var(--ease) both; }
-.ml-photo-zoom { animation: ml-breathe 24s ease-in-out 1.1s infinite alternate; transform-origin: 50% 55%; }
-@keyframes ml-photo-in { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
-@keyframes ml-breathe { to { transform: scale(1.035); } }
-
-/* The card. */
-.ml-card { animation: ml-card 0.9s var(--ease) both; }
-@keyframes ml-card { from { opacity: 0; transform: translateY(26px) scale(0.98); } }
-.ml-card-corner { position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle at 30% 70%, rgb(240 138 36 / 0.35), rgb(240 138 36 / 0) 70%); pointer-events: none; }
-.ml-login-btn {
-  position: relative; overflow: hidden; background: linear-gradient(90deg, #13284f 0%, #2b3f73 45%, #f08a24 100%);
-  box-shadow: 0 14px 24px -12px rgb(240 138 36 / 0.7); transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-}
-.ml-login-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s var(--ease); }
-.ml-login-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 28px -12px rgb(240 138 36 / 0.8); }
-.ml-login-btn:hover::after { transform: translateX(120%); }
-.ml-login-btn:focus-visible { outline: 3px solid #f6b35c; outline-offset: 3px; }
-.ml-arrow { display: inline-block; transition: transform 0.25s var(--ease); }
-.ml-login-btn:hover .ml-arrow { transform: translateX(5px); }
-.ml-compass { animation: ml-spin 40s linear infinite; }
-@keyframes ml-spin { to { transform: rotate(360deg); } }
+.lx-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.4) 50%, transparent 70%); transform: translateX(-120%); transition: transform 0.7s var(--ease); }
+.lx-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 18px 30px -14px rgb(242 106 10 / 0.95); }
+.lx-btn:hover::after { transform: translateX(120%); }
+.lx-btn:focus-visible { outline: 3px solid #13284f; outline-offset: 3px; }
 
 .boarding-pass { filter: drop-shadow(0 18px 30px rgb(26 24 21 / 0.18)); transition: transform 0.6s var(--ease); }
 .boarding-pass:hover { transform: rotate(-0.6deg) translateY(-3px); }
@@ -301,14 +258,8 @@ html.motion [data-reveal='words'][data-in] .w-in { transform: none; }
 .dark .barcode { background: repeating-linear-gradient(90deg, var(--color-ink-200) 0 2px, transparent 2px 4px, var(--color-ink-200) 4px 5px, transparent 5px 8px, var(--color-ink-200) 8px 11px, transparent 11px 12px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ml-in, .ml-up, .ml-chip, .ml-card, .ml-motto, .ml-underline, .ml-swoosh path, .ml-logo-ring, .ml-logo-plane,
-  .ml-photo-img, .ml-photo-zoom, .ml-cloud, .ml-plane, .ml-trail, .ml-birds, .ml-bird, .ml-ripple, .ml-compass { animation: none; }
-  .ml-logo-ring { stroke-dashoffset: 0; }
-  .ml-swoosh path { stroke-dashoffset: 0; }
-  .ml-plane { transform: translate(600px, 225px) rotate(-18deg) scale(0.9); }
-  .ml-trail { stroke-dasharray: none; opacity: 0.45; }
-  .ml-birds { transform: translate(540px, 55px); }
-  .ml-ripple { opacity: 0.35; }
+  .lx-frame, .lx-zoom, .lx-sun, .lx-shimmer, .lx-birds, .lx-bird, .lx-sweep, .lx-up, .lx-logo { animation: none; }
+  .lx-birds, .lx-shimmer, .lx-sweep { display: none; }
 }
 
 /* ───────────── Type experiments ───────────── */
