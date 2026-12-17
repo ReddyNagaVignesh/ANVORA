@@ -5,7 +5,7 @@
 import { moreDestinations } from './moreDestinations.js';
 import { audienceFor } from './audience.js';
 
-const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
+const img = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=960&q=80`;
 
 const originalDestinations = [
   {

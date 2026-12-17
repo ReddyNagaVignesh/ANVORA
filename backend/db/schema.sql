@@ -88,3 +88,7 @@ ALTER TABLE "{{schema}}"."users" ADD COLUMN IF NOT EXISTS apple_id text UNIQUE;
 -- Who a destination suits, for the Explore page's Children / Adults / Both filter.
 ALTER TABLE "{{schema}}"."destinations" ADD COLUMN IF NOT EXISTS audience varchar(10) NOT NULL DEFAULT 'both'
   CHECK (audience IN ('children', 'adults', 'both'));
+
+-- Remembers which schema and destination data are already applied, so a cold start can skip that work.
+CREATE TABLE IF NOT EXISTS "{{schema}}"."app_meta" (key text PRIMARY KEY, value text NOT NULL);
+REVOKE ALL ON "{{schema}}"."app_meta" FROM PUBLIC;

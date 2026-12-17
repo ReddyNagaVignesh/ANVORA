@@ -215,7 +215,7 @@ export default function TripGenerator() {
 
           {selected && (
             <div className="flex gap-3 rounded-xl border border-sand-200 p-2.5 dark:border-ink-700">
-              <SmartImage src={selected.image} alt={selected.name} className="size-16 shrink-0 rounded-lg" />
+              <SmartImage src={selected.image} alt={selected.name} sizes="64px" className="size-16 shrink-0 rounded-lg" />
               <div className="min-w-0 text-xs">
                 <p className="font-bold text-ink-900 dark:text-white">{selected.name}, {selected.state}</p>
                 <p className="mt-0.5 text-ink-500 dark:text-ink-300">

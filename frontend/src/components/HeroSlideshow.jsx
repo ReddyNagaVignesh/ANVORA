@@ -24,6 +24,9 @@ function prefersReducedMotion() {
 export default function HeroSlideshow() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // Only the photos shown so far and the next one are downloaded, not all six at once.
+  const [reached, setReached] = useState(0);
+  useEffect(() => setReached((r) => Math.max(r, index)), [index]);
 
   useEffect(() => {
     if (paused || prefersReducedMotion()) return undefined;
@@ -43,12 +46,15 @@ export default function HeroSlideshow() {
               className={`transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${i === 0 ? 'relative' : 'absolute inset-0'} ${i === index ? 'opacity-100' : 'opacity-0'}`}
               aria-hidden={i === index ? undefined : 'true'}
             >
-              <SmartImage
-                src={unsplash(s.id, 1400)}
-                alt={i === index ? s.alt : ''}
-                eager={i === 0}
-                className={`w-full ${i === 0 ? 'aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]' : 'h-full'}`}
-              />
+              {i <= reached + 1 && (
+                <SmartImage
+                  src={unsplash(s.id, 1400)}
+                  alt={i === index ? s.alt : ''}
+                  eager={i === 0}
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className={`w-full ${i === 0 ? 'aspect-[4/5] sm:aspect-[4/3] lg:aspect-[4/5]' : 'h-full'}`}
+                />
+              )}
             </div>
           ))}
         </div>

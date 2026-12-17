@@ -11,8 +11,33 @@ function withRetry(src, attempt) {
   return `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}`;
 }
 
-/** Lazy-loaded image that fades in, with a plain fallback if the photo fails. */
-export default function SmartImage({ src, alt, className = '', eager = false }) {
+// Photo hosts that can resize on request. Each width here is one the host keeps ready-made
+// (Wikimedia's standard thumbnail sizes), so the browser downloads only what the screen needs.
+const WIDTHS = [500, 960, 1280];
+const RESIZERS = [
+  { test: /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\//, param: 'width' },
+  { test: /^https:\/\/images\.unsplash\.com\//, param: 'w' },
+];
+
+function srcSetFor(src) {
+  const resizer = src && RESIZERS.find((r) => r.test.test(src));
+  if (!resizer) return undefined;
+  try {
+    return WIDTHS.map((w) => {
+      const u = new URL(src);
+      u.searchParams.set(resizer.param, String(w));
+      return `${u.toString()} ${w}w`;
+    }).join(', ');
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Lazy-loaded image that fades in, with a plain fallback if the photo fails.
+ * `sizes` tells the browser how wide the photo shows, so it picks a small enough file.
+ */
+export default function SmartImage({ src, alt, className = '', eager = false, sizes = '100vw' }) {
   const [status, setStatus] = useState('loading');
   const [attempt, setAttempt] = useState(0);
   const timer = useRef(null);
@@ -47,6 +72,8 @@ export default function SmartImage({ src, alt, className = '', eager = false }) 
     <img
       key={attempt}
       src={withRetry(src, attempt)}
+      srcSet={attempt === 0 ? srcSetFor(src) : undefined}
+      sizes={attempt === 0 && srcSetFor(src) ? sizes : undefined}
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

@@ -29,9 +29,39 @@ export function query(text, params) {
 }
 
 /** Creates the schema and tables if they don't exist. Safe to run on every start. */
+const schemaSql = () =>
+  fs.readFileSync(path.join(here, '..', 'db', 'schema.sql'), 'utf8').replaceAll('{{schema}}', env.dbSchema);
+
 export async function migrate() {
-  const sql = fs.readFileSync(path.join(here, '..', 'db', 'schema.sql'), 'utf8').replaceAll('{{schema}}', env.dbSchema);
+  await query(schemaSql());
+}
+
+const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+/** Reads a value from app_meta, or null when it or the table is missing. */
+export async function getMeta(key) {
+  try {
+    const { rows } = await query(`SELECT value FROM ${tbl('app_meta')} WHERE key = $1`, [key]);
+    return rows[0]?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setMeta(key, value) {
+  await query(
+    `INSERT INTO ${tbl('app_meta')} (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+    [key, value]
+  );
+}
+
+/** Runs schema.sql only when it changed since it last ran, so most cold starts skip it. */
+async function migrateIfChanged() {
+  const sql = schemaSql();
+  const hash = sha(sql);
+  if ((await getMeta('schema_hash')) === hash) return;
   await query(sql);
+  await setMeta('schema_hash', hash);
 }
 
 /**
@@ -74,7 +104,7 @@ export async function connectDB(url = env.databaseUrl) {
   pool.on('error', (err) => console.error('[db] idle client error:', err.message));
 
   const { rows } = await pool.query('SELECT current_database() AS db, version() AS version');
-  await migrate();
+  await migrateIfChanged();
   await loadJwtSecret();
   const host = new URL(url).hostname;
   console.log(`PostgreSQL connected: ${host} / ${rows[0].db} (schema "${env.dbSchema}")`);
@@ -88,6 +118,15 @@ export async function connectDB(url = env.databaseUrl) {
  */
 async function loadJwtSecret() {
   if (env.jwtSecret) return;
+  try {
+    const found = await query(`SELECT value FROM ${tbl('app_secrets')} WHERE name = 'jwt'`);
+    if (found.rows[0]) {
+      env.jwtSecret = found.rows[0].value;
+      return;
+    }
+  } catch {
+    // The table doesn't exist yet: create it below.
+  }
   await query(`CREATE TABLE IF NOT EXISTS ${tbl('app_secrets')} (name text PRIMARY KEY, value text NOT NULL)`);
   await query(`REVOKE ALL ON ${tbl('app_secrets')} FROM PUBLIC`);
   await query(`INSERT INTO ${tbl('app_secrets')} (name, value) VALUES ('jwt', $1) ON CONFLICT (name) DO NOTHING`, [

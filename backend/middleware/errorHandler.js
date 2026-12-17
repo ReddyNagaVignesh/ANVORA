@@ -43,5 +43,7 @@ export function errorHandler(err, req, res, next) {
     if (env.isProd) message = 'Something went wrong on our side. Please try again.';
   }
 
+  // Never let the CDN keep an error, even on a route whose good answers it caches.
+  res.set('Cache-Control', 'no-store');
   res.status(status).json({ success: false, message, ...(details ? { details } : {}) });
 }

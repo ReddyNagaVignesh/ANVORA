@@ -127,7 +127,7 @@ function TripCard({ trip: t, onDelete }) {
   return (
     <li className="card group flex flex-col overflow-hidden">
       <Link to={`/trips/${t.id}`} className="relative block h-40 overflow-hidden">
-        <SmartImage src={t.destination?.image} alt={t.destinationName} className="size-full transition duration-500 group-hover:opacity-90" />
+        <SmartImage src={t.destination?.image} alt={t.destinationName} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="size-full transition duration-500 group-hover:opacity-90" />
         <span className="absolute top-3 left-3"><SourceBadge source={t.source} provider={t.provider} /></span>
       </Link>
       <div className="flex flex-1 flex-col p-4">

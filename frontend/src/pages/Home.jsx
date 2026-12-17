@@ -192,7 +192,7 @@ export default function Home() {
           {CATEGORIES.map((c, i) => (
             <Link key={c.value} to={`/explore?category=${c.value}`} className="group" data-reveal data-delay={(i % 4) * 90}>
               <div className="photo rounded-sm" data-reveal="wipe" data-delay={(i % 4) * 120}>
-                <SmartImage src={unsplash(c.image, 600)} alt="" className="aspect-[3/2] w-full" />
+                <SmartImage src={unsplash(c.image, 600)} alt="" sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[3/2] w-full" />
               </div>
               <div className="mt-3 flex items-baseline gap-3">
                 <span className="numeral text-2xl text-marigold-600 dark:text-marigold-300">{String(i + 1).padStart(2, '0')}</span>

@@ -21,8 +21,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body, signal } = {}) {
-  const token = tokenStore.get();
+async function request(path, { method = 'GET', body, signal, anonymous = false } = {}) {
+  // Public data is fetched without the sign-in token, so the CDN can serve one shared copy.
+  const token = anonymous ? null : tokenStore.get();
   let res;
   try {
     res = await fetch(`${BASE}${path}`, {
@@ -63,16 +64,16 @@ export const api = {
   destinations: {
     list: (params = {}, signal) => {
       const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
-      return request(`/destinations${qs ? `?${qs}` : ''}`, { signal });
+      return request(`/destinations${qs ? `?${qs}` : ''}`, { signal, anonymous: true });
     },
-    get: (slug) => request(`/destinations/${encodeURIComponent(slug)}`),
+    get: (slug) => request(`/destinations/${encodeURIComponent(slug)}`, { anonymous: true }),
   },
 
   map: {
-    config: () => request('/map/config'),
+    config: () => request('/map/config', { anonymous: true }),
     places: (params = {}, signal) => {
       const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
-      return request(`/map/places${qs ? `?${qs}` : ''}`, { signal });
+      return request(`/map/places${qs ? `?${qs}` : ''}`, { signal, anonymous: true });
     },
   },
 

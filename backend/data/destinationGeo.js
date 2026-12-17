@@ -2,7 +2,7 @@
 // Positions come from each place's Wikipedia/Wikidata entry; photos are each place's main
 // Wikimedia Commons image (free licences; author and licence are on the photo's Commons page).
 
-const commons = (file) => `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=1200`;
+const commons = (file) => `https://commons.wikimedia.org/wiki/Special:FilePath/${file}?width=960`;
 
 export const GEO = {
   'ahmedabad': { coordinates: { lat: 23.0225, lng: 72.5714 }, image: commons('Amdavad%20Aerial.jpg') },
