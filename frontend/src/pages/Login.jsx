@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { BedDouble, Bus, CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, MapPin, Plus, ShieldCheck, User, UtensilsCrossed } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Globe, Lock, Mail, User } from 'lucide-react';
 import { Alert, Spinner } from '../components/ui.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -26,14 +26,6 @@ export function validateAuth(mode, f) {
 const NAVY = '#13284f';
 const ORANGE = '#f08a24';
 
-const FEATURES = [
-  { icon: MapPin, label: 'Tourist Places & Guides' },
-  { icon: Bus, label: 'Transport Options' },
-  { icon: Plus, label: 'Nearby Hospitals', red: true },
-  { icon: BedDouble, label: 'Accommodation' },
-  { icon: UtensilsCrossed, label: 'Food & Shopping' },
-  { icon: ShieldCheck, label: 'Safety Assistance' },
-];
 
 /** The ANVORA mark: an "A" with a map pin, a swoosh, a small skyline and a plane on the ring. */
 function LogoMark({ className = '' }) {
@@ -143,10 +135,10 @@ function Monuments({ className = 'absolute inset-x-0 bottom-0 h-[60%] w-full' })
   );
 }
 
-/** The left half: sky, clouds, a plane and birds, the headline and the list of what the guide covers. */
+/** The left half: only the picture of sky, clouds, a plane, birds and the monuments by the water. */
 function Hero() {
   return (
-    <section className="ml-hero relative hidden overflow-hidden lg:block" aria-label="About ANVORA">
+    <section className="ml-hero relative hidden overflow-hidden lg:block" aria-hidden="true">
       <div className="ml-cloud ml-cloud-a" />
       <div className="ml-cloud ml-cloud-b" />
       <div className="ml-cloud ml-cloud-c" />
@@ -165,42 +157,7 @@ function Hero() {
         </g>
       </svg>
 
-      <Monuments />
-
-      <div className="relative z-10 px-12 pt-10 xl:px-16">
-        <div className="ml-in flex items-center gap-4" style={{ '--d': 0 }}>
-          <LogoMark className="size-24 shrink-0 xl:size-28" />
-          <p className="text-lg font-semibold xl:text-xl" style={{ color: NAVY }}>
-            Discover <span style={{ color: ORANGE }}>•</span> Explore <span style={{ color: ORANGE }}>•</span> Experience
-          </p>
-        </div>
-        <h2 className="ml-in mt-6 text-[clamp(2.2rem,3.4vw,3.2rem)] leading-[1.08]" style={{ '--d': 1, color: NAVY }}>
-          <span className="block font-medium">Your Smart</span>
-          <span className="block font-bold">Travel Companion</span>
-        </h2>
-        <svg viewBox="0 0 300 16" className="ml-swoosh mt-2 h-4 w-64" aria-hidden="true">
-          <path d="M2 12 C 80 2, 200 2, 298 8" pathLength="1" />
-        </svg>
-        <p className="ml-in mt-5 max-w-xs text-lg leading-snug font-medium" style={{ '--d': 2, color: NAVY }}>
-          Explore India with ease. Find everything you need, all in one place!
-        </p>
-        <ul className="mt-6 space-y-2.5">
-          {FEATURES.map(({ icon: Icon, label, red }, k) => (
-            <li key={label} className="ml-chip flex w-fit items-center gap-3 rounded-full bg-white/70 py-1.5 pr-5 pl-1.5 text-sm font-medium shadow-sm backdrop-blur-sm" style={{ '--d': k, color: NAVY }}>
-              <span className={`grid size-8 place-items-center rounded-full ${red ? 'bg-red-600 text-white' : 'bg-white'}`}>
-                <Icon className="size-4" strokeWidth={red ? 3.2 : 2} aria-hidden="true" />
-              </span>
-              {label}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <p className="ml-motto absolute right-10 bottom-24 z-10 -rotate-6 text-right font-display text-4xl leading-tight text-white italic xl:right-14" aria-hidden="true">
-        Travel Smart...
-        <br />
-        <span className="mr-8 inline-block">Travel Safe...</span>
-      </p>
+      <Monuments className="absolute inset-x-0 bottom-0 h-[63%] w-full" />
     </section>
   );
 }
@@ -278,13 +235,6 @@ export default function Login() {
           <div className="ml-in ml-hero relative mb-4 h-44 overflow-hidden rounded-[24px] shadow-md lg:hidden" style={{ '--d': 0 }} aria-hidden="true">
             <div className="ml-cloud ml-cloud-a" />
             <Monuments className="absolute inset-x-0 bottom-0 h-[78%] w-full" />
-            <div className="relative flex items-center gap-3 px-4 pt-3">
-              <LogoMark className="size-12 shrink-0" />
-              <div>
-                <p className="text-[11px] font-semibold text-[#13284f]">Discover <span style={{ color: ORANGE }}>•</span> Explore <span style={{ color: ORANGE }}>•</span> Experience</p>
-                <p className="text-base leading-tight font-bold text-[#13284f]">Your Smart Travel Companion</p>
-              </div>
-            </div>
           </div>
 
           <div className="ml-card relative overflow-hidden rounded-[28px] border border-white/80 bg-white/95 px-6 pt-5 pb-10 shadow-[0_30px_60px_-25px_rgba(19,40,79,0.45)] backdrop-blur sm:px-9 dark:border-ink-700 dark:bg-ink-900/95">
