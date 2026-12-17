@@ -16,7 +16,7 @@ export default function DestinationCard({ destination: d, index = 0 }) {
   return (
     <article className="group flex flex-col" data-reveal data-delay={(index % 4) * 90}>
       <Link to={`/plan?destination=${d.slug}`} className="photo relative block rounded-sm" tabIndex={-1} aria-hidden="true">
-        <SmartImage src={d.image} alt="" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full" />
+        <SmartImage src={d.image} alt="" sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full" />
         <span className="absolute bottom-2 left-2 bg-sand-50/90 px-1.5 py-0.5 font-mono text-[11px] text-ink-700 opacity-0 transition duration-500 group-hover:opacity-100 dark:bg-ink-950/80 dark:text-ink-200">
           {d.coordinates.lat.toFixed(2)}°N {d.coordinates.lng.toFixed(2)}°E
         </span>
