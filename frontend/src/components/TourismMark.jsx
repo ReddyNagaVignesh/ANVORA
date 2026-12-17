@@ -8,11 +8,12 @@ const TAGLINE = 'M14 157Q14 157 15 156Q15 156 16 155Q17 154 18 153Q19 151 20 150
 const PLANE = 'M396.5 -13.1L390.7 -13.3L348.7 19.5L346.6 24.0L348.4 26.3L353.3 25.3L395.3 -7.5ZM376.0 -0.9L347.9 -12.8L342.7 -8.7L364.9 7.8ZM368.6 12.4L379.1 38.0L384.4 33.9L379.7 3.8ZM352.7 17.3L340.9 14.3L337.4 17.0L346.9 21.9ZM350.5 26.6L352.9 36.9L356.4 34.1L356.3 22.0Z';
 const SPARKS = 'M-32 19L-12 41M-55 46L-25 54M-55 86L-25 74M345 80L375 73M345 100L375 108M335 113L357 138';
 
-export default function TourismMark({ tagline = false, className = '', title }) {
+export default function TourismMark({ tagline = false, className = '', title, style }) {
   return (
     <svg
       viewBox={tagline ? '-62 -34 474 200' : '-62 -34 474 176'}
       className={className}
+      style={style}
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : 'true'}
