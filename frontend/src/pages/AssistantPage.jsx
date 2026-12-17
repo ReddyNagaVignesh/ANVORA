@@ -122,14 +122,16 @@ export default function AssistantPage() {
                   <div className="border-l-2 border-marigold-500 pl-5">
                     <div className="space-y-1 leading-relaxed text-ink-700 dark:text-ink-200"><Rich text={m.content} /></div>
                     {m.notice && <p className="mt-3 text-sm text-ink-500 dark:text-ink-400">{m.notice}</p>}
+                    {(m.source !== 'ai' || m.destination) && (
                     <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] text-ink-400">{m.source === 'ai' ? (m.providerLabel ? `answered by ${m.providerLabel}` : 'live AI answer') : 'from the destination guide'}</span>
+                      {m.source !== 'ai' && <span className="font-mono text-[11px] text-ink-400">from the destination guide</span>}
                       {m.destination && (
                         <Link to={`/plan?destination=${m.destination}`} className="nudge text-sm text-marigold-600 dark:text-marigold-300">
                           <span className="link-draw">Plan this trip</span> <span className="arrow">→</span>
                         </Link>
                       )}
                     </div>
+                    )}
                     {i === messages.length - 1 && m.suggestions?.length > 0 && (
                       <div className="mt-3 flex flex-wrap gap-2">
                         {m.suggestions.map((s) => (
