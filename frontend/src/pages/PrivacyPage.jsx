@@ -44,6 +44,7 @@ const SECTIONS = [
     points: [
       'A sign-in token, so you stay signed in, and your light or dark theme choice. Signing out removes the token.',
       'Your assistant chat and a trip you haven’t saved yet, only until you close the tab.',
+      'If you turn on notifications: your reminder choices and which trip reminders were already shown. Reminders are made in your browser from your saved trips; our server doesn’t send them.',
     ],
   },
   {

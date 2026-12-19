@@ -32,10 +32,11 @@ export default function Dashboard() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'overview';
   const { destinations, loading: loadingPlaces } = useDestinations();
-  const editing = tab === 'profile' && params.get('edit') === '1';
-  // 'edit' opens the profile's edit screen.
+  const profileView = params.get('edit') === '1' ? 'edit' : ['notifications', 'password'].includes(params.get('view')) ? params.get('view') : 'menu';
+  // 'edit' and 'notifications' open those screens inside My profile.
   const showTab = (value) => {
-    setParams(value === 'overview' ? {} : value === 'edit' ? { tab: 'profile', edit: '1' } : { tab: value }, { replace: true });
+    const next = { overview: {}, edit: { tab: 'profile', edit: '1' }, notifications: { tab: 'profile', view: 'notifications' }, password: { tab: 'profile', view: 'password' } }[value] ?? { tab: value };
+    setParams(next, { replace: true });
     window.scrollTo({ top: document.getElementById('dashboard-tabs')?.offsetTop - 80 || 0, behavior: 'smooth' });
   };
   // Leave the page first, so the sign-in guard on this page doesn't send you to the login screen.
@@ -111,8 +112,10 @@ export default function Dashboard() {
           )
         ) : tab === 'profile' ? (
           <ProfilePanel
-            editing={editing}
+            view={profileView}
             onEdit={() => showTab('edit')}
+            onNotifications={() => showTab('notifications')}
+            onPassword={() => showTab('password')}
             onBack={() => showTab('profile')}
             onTab={showTab}
             onSignOut={signOut}

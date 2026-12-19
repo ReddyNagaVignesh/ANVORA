@@ -88,6 +88,14 @@ t('Google sign-in makes a new account and signs in again to the same one', async
   assert.equal(b.data.user.id, a.data.user.id);
   const me = await fetch(base + '/auth/me', { headers: { Authorization: `Bearer ${b.data.token}` } }).then((r) => r.json());
   assert.equal(me.user.id, a.data.user.id);
+  assert.equal(me.user.hasPassword, false);
+  // A Google-only account has no password, so there is nothing to change and no way to set one here.
+  const change = await fetch(base + '/auth/me/password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${b.data.token}` },
+    body: JSON.stringify({ currentPassword: 'anything1', newPassword: 'journey2027' }),
+  });
+  assert.equal(change.status, 400);
 });
 
 t('Google sign-in with a verified email joins the existing email account, and the password still works', async () => {

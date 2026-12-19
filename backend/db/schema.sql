@@ -85,6 +85,9 @@ CREATE TABLE IF NOT EXISTS "{{schema}}"."contact_messages" (
 -- Sign in with Apple links an account by Apple's stable user id (Google uses google_id above).
 ALTER TABLE "{{schema}}"."users" ADD COLUMN IF NOT EXISTS apple_id text UNIQUE;
 
+-- When the password was last changed. Sign-in tokens issued before it stop working.
+ALTER TABLE "{{schema}}"."users" ADD COLUMN IF NOT EXISTS password_changed_at timestamptz;
+
 -- Optional phone number on the profile. Only the account's owner can see or change it (GET/PATCH /api/auth/me).
 ALTER TABLE "{{schema}}"."users" ADD COLUMN IF NOT EXISTS phone varchar(20);
 

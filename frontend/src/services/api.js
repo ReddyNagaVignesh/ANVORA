@@ -59,6 +59,7 @@ export const api = {
     apple: (body) => request('/auth/apple', { method: 'POST', body }),
     me: () => request('/auth/me'),
     update: (body) => request('/auth/me', { method: 'PATCH', body }),
+    changePassword: (body) => request('/auth/me/password', { method: 'POST', body }),
   },
 
   destinations: {

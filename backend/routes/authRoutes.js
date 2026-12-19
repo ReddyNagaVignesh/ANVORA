@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import { rateLimit } from 'express-rate-limit';
-import { register, login, me, updateProfile, providers, googleSignIn, appleSignIn } from '../controllers/authController.js';
+import { register, login, me, updateProfile, changePassword, providers, googleSignIn, appleSignIn } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 
@@ -68,6 +68,25 @@ router.patch(
   body('preferences.interests').optional().isArray({ max: 12 }),
   validate,
   updateProfile
+);
+
+router.post(
+  '/me/password',
+  authLimiter,
+  protect,
+  body('currentPassword').isString().notEmpty().withMessage('Enter your current password.'),
+  body('newPassword')
+    .isString()
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters.')
+    .isLength({ max: 72 })
+    .withMessage('Password must be 72 characters or fewer.')
+    .matches(/[A-Za-z]/)
+    .withMessage('Password must contain a letter.')
+    .matches(/\d/)
+    .withMessage('Password must contain a number.'),
+  validate,
+  changePassword
 );
 
 export default router;

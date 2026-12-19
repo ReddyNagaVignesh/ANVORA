@@ -141,6 +141,33 @@ t('profile keeps an optional phone number that only its owner sees', async () =>
   assert.equal(anon.status, 401);
 });
 
+t('password change checks the current password and signs out older sessions', async () => {
+  const oldToken = token;
+  const wrong = await api('/auth/me/password', { method: 'POST', token, body: { currentPassword: 'nope1234', newPassword: 'journey2027' } });
+  assert.equal(wrong.status, 400);
+  assert.equal(wrong.data.details[0].field, 'currentPassword');
+  const weak = await api('/auth/me/password', { method: 'POST', token, body: { currentPassword: 'travel123', newPassword: 'short' } });
+  assert.equal(weak.status, 400);
+  const same = await api('/auth/me/password', { method: 'POST', token, body: { currentPassword: 'travel123', newPassword: 'travel123' } });
+  assert.equal(same.status, 400);
+  const anon = await api('/auth/me/password', { method: 'POST', body: { currentPassword: 'travel123', newPassword: 'journey2027' } });
+  assert.equal(anon.status, 401);
+
+  await new Promise((r) => setTimeout(r, 1100)); // the old token must come from an earlier second
+  const ok = await api('/auth/me/password', { method: 'POST', token, body: { currentPassword: 'travel123', newPassword: 'journey2027' } });
+  assert.equal(ok.status, 200);
+  assert.ok(ok.data.token);
+  token = ok.data.token;
+  assert.equal((await api('/auth/me', { token })).status, 200);
+  assert.equal((await api('/auth/me', { token: oldToken })).status, 401);
+
+  const oldLogin = await api('/auth/login', { method: 'POST', body: { email: 'test@example.com', password: 'travel123' } });
+  assert.equal(oldLogin.status, 401);
+  const newLogin = await api('/auth/login', { method: 'POST', body: { email: 'test@example.com', password: 'journey2027' } });
+  assert.equal(newLogin.status, 200);
+  assert.equal((await api('/auth/me', { token: newLogin.data.token })).data.user.hasPassword, true);
+});
+
 t('trip generator validates its form', async () => {
   const past = await api('/trips/generate', {
     method: 'POST',

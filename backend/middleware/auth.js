@@ -19,7 +19,11 @@ async function userFromToken(token) {
     return null;
   }
   if (typeof payload.sub !== 'string' || !UUID_RX.test(payload.sub)) return null;
-  return userModel.findById(payload.sub);
+  const found = await userModel.findForToken(payload.sub);
+  if (!found) return null;
+  // A password change signs out every device that signed in before it.
+  if (found.passwordChangedAt && (payload.iat || 0) * 1000 < new Date(found.passwordChangedAt).getTime()) return null;
+  return found.user;
 }
 
 /** Requires a valid JWT; sets req.user. */

@@ -33,6 +33,26 @@ export const updateProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, user });
 });
 
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  if (currentPassword === newPassword) {
+    throw ApiError.badRequest('Choose a new password that is different from your current one.', [
+      { field: 'newPassword', message: 'Choose a password different from your current one.' },
+    ]);
+  }
+  const result = await userModel.changePassword(req.user.id, currentPassword, newPassword);
+  if (result.error === 'no-password') {
+    throw ApiError.badRequest('Your account signs in with Google or Apple, so it has no ANVORA password to change.');
+  }
+  if (result.error === 'wrong-password') {
+    throw ApiError.badRequest('Your current password is incorrect.', [
+      { field: 'currentPassword', message: 'Your current password is incorrect.' },
+    ]);
+  }
+  // A fresh token keeps this device signed in; older tokens on other devices stop working.
+  authResponse(res, 200, result.user);
+});
+
 export const providers = (req, res) => res.json({ success: true, ...providerSettings() });
 
 const socialSignIn = async (res, profile) => {

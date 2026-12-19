@@ -4,11 +4,13 @@ import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import { Spinner } from '../components/ui.jsx';
 import { useScrollMotion } from '../hooks/useReveal.js';
+import { useTripReminders } from '../hooks/useTripReminders.js';
 import TravelBackdrop from '../components/TravelBackdrop.jsx';
 
 export default function MainLayout() {
   const { pathname } = useLocation();
   useScrollMotion();
+  useTripReminders();
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [pathname]);
