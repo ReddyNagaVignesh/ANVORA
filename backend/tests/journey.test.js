@@ -144,3 +144,12 @@ test('a car is never slower than a bus over the same road, short or long', () =>
   const r = jp.planJourney({ from: 'guntur', to: 'tenali', travellers: 2 });
   assert.ok(r.cityRides.hours <= r.buses.hours);
 });
+
+test('the browser copy of the fare maths matches the backend (run npm run journey:bundle in frontend if not)', async () => {
+  const web = await import('../../frontend/src/generated/journeyPlanner.js');
+  assert.equal(web.PLACES.length, jp.PLACES.length);
+  for (const [from, to] of [['guntur', 'hyderabad'], ['tuni', 'delhi'], ['chennai', 'andaman'], ['guntur', 'tenali']]) {
+    const args = { from, to, travellers: 3, returnTrip: true, days: 2, budget: 25000 };
+    assert.deepEqual(web.planJourney(args), jp.planJourney(args), `${from} to ${to}`);
+  }
+});

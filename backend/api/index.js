@@ -19,7 +19,11 @@ function prepare() {
   return ready;
 }
 
+// The booking counter's routes need no database, so they answer without waiting for it to connect.
+const NEEDS_NO_DATABASE = /^\/api\/journey\//;
+
 export default async function handler(req, res) {
+  if (NEEDS_NO_DATABASE.test(req.url || '')) return app(req, res);
   try {
     await prepare();
   } catch (err) {

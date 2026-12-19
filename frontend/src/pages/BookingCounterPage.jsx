@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Minus, Plus, ArrowUpDown, TrainFront, Bus, Bike, Car, Plane, ExternalLink, CheckCircle2, AlertTriangle, MapPin, Flag, LocateFixed, Search } from 'lucide-react';
 import { PageHeader, Alert, Spinner } from '../components/ui.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import { api } from '../services/api.js';
+import { PLACES, planJourney } from '../generated/journeyPlanner.js';
 import { formatINR } from '../config/modules.js';
 
 // State bus corporations' own booking sites, for a journey that starts in that state.
@@ -198,10 +198,22 @@ function FareTable({ head, rows }) {
   );
 }
 
+// Every town the counter knows, with a size rank for search: guide destinations first, then big towns.
+// The fare maths runs here in the browser from the same code the API uses, so answers appear at once.
+const SEARCH_PLACES = PLACES.map((p) => ({
+  id: p.id,
+  name: p.name,
+  state: p.state,
+  lat: p.lat,
+  lng: p.lng,
+  guide: p.guide ? 1 : 0,
+  rank: p.guide ? 3 : p.pop >= 100_000 || p.pop === 0 ? 2 : p.pop >= 20_000 ? 1 : 0,
+}));
+
 export default function BookingCounterPage() {
   useDocumentTitle('Booking counter');
   const [params, setParams] = useSearchParams();
-  const [places, setPlaces] = useState([]);
+  const places = SEARCH_PLACES;
   const [locating, setLocating] = useState('');
   const [from, setFrom] = useState(params.get('from') || 'guntur');
   const [to, setTo] = useState(params.get('to') || 'hyderabad');
@@ -209,42 +221,19 @@ export default function BookingCounterPage() {
   const [returnTrip, setReturnTrip] = useState(false);
   const [days, setDays] = useState(0);
   const [budget, setBudget] = useState('');
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    api.journey
-      .places()
-      .then((d) => setPlaces(d.places.map((row) => Object.fromEntries(d.fields.map((f, i) => [f, row[i]])))))
-      .catch((e) => setError(e.message));
-  }, []);
-
   // Keep the chosen places in the address, so a journey can be shared or bookmarked.
   useEffect(() => {
     setParams({ from, to }, { replace: true });
   }, [from, to, setParams]);
 
-  // Recalculate shortly after any input changes.
-  useEffect(() => {
-    if (from === to) {
-      setResult(null);
-      setError('Choose two different places.');
-      return undefined;
-    }
-    const id = setTimeout(() => {
-      setLoading(true);
-      api.journey
-        .estimate({ from, to, travellers, returnTrip, days, budget: Number(budget) || undefined })
-        .then((d) => {
-          setResult(d);
-          setError('');
-        })
-        .catch((e) => setError(e.message))
-        .finally(() => setLoading(false));
-    }, 250);
-    return () => clearTimeout(id);
+  // Work out the fares whenever anything changes. This runs on the device, so there is no wait.
+  const planned = useMemo(() => {
+    if (from === to) return { error: 'Choose two different places.' };
+    const b = Number(budget);
+    return planJourney({ from, to, travellers, returnTrip, days, budget: b >= 100 ? b : undefined });
   }, [from, to, travellers, returnTrip, days, budget]);
+  const result = planned.error ? null : planned;
+  const error = planned.error || '';
 
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
 
@@ -351,7 +340,7 @@ export default function BookingCounterPage() {
           {!result ? (
             !error && <div className="grid min-h-64 place-items-center"><Spinner className="size-7 text-marigold-500" /></div>
           ) : (
-            <div className={`transition-opacity ${loading ? 'opacity-60' : ''}`}>
+            <div>
               <div className="border-b border-ink-900 pb-4 dark:border-ink-300">
                 <p className="eyebrow">{groupLabel}, {legsNote}</p>
                 <p className="font-display text-4xl text-ink-900 sm:text-5xl dark:text-white">

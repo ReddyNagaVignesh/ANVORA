@@ -4,7 +4,7 @@ import { ApiError, asyncHandler } from '../utils/ApiError.js';
 
 /** GET /api/journey/places — the towns and destinations the counter knows. */
 export const getJourneyPlaces = (req, res) => {
-  res.set('Cache-Control', 'public, max-age=3600');
+  res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
   res.json({
     success: true,
     // Compact rows keep this list of every town small: [id, name, state, latitude, longitude, size rank, guide].
