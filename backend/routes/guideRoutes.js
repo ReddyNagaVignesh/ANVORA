@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import { rateLimit } from 'express-rate-limit';
-import { getPlaces, getWeather, getSafety, getPhrases, estimateBudget } from '../controllers/guideController.js';
+import { getPlaces, getWeather, getSafety, getPhrases, translatePhrase, estimateBudget } from '../controllers/guideController.js';
+import { TRANSLATE_CODES } from '../services/translator.js';
 import { chat, chatStatus, sendContact } from '../controllers/miscController.js';
 import { optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
@@ -26,6 +27,22 @@ router.get('/guide/:slug/weather', guideLimiter, slugRule(param('slug')), valida
 
 router.get('/safety', slugRule(query('destination')).optional(), validate, getSafety);
 router.get('/phrases', slugRule(query('destination')).optional(), validate, getPhrases);
+router.post(
+  '/phrases/translate',
+  limiter(15, 'You are translating very quickly. Please wait a minute.'),
+  // Shares the free AI quota with the assistant, so cap each visitor per day too.
+  rateLimit({
+    windowMs: 24 * 60 * 60_000,
+    limit: env.nodeEnv === 'test' ? 10_000 : 100,
+    message: { success: false, message: 'You have reached today’s translation limit. The phrases still work, and you can translate again tomorrow.' },
+  }),
+  body('text').isString().trim().isLength({ min: 1, max: 500 }).withMessage('Type 1–500 characters to translate.'),
+  body('from').isIn(TRANSLATE_CODES).withMessage('Choose a language to translate from.'),
+  body('to').isIn(TRANSLATE_CODES).withMessage('Choose a language to translate to.'),
+  body('to').custom((to, { req }) => to !== req.body.from).withMessage('Choose two different languages.'),
+  validate,
+  translatePhrase
+);
 
 router.post(
   '/budget/estimate',

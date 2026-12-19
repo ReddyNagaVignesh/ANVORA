@@ -15,7 +15,7 @@ const { normalizeElements, buildQuery, distanceKm } = await import('../services/
 const { describeCode } = await import('../services/external/weather.js');
 const { answerFromData, findDestination, findMonth } = await import('../services/assistant.js');
 const { destinations } = await import('../data/destinations.js');
-const { LANGUAGES, PHRASE_KEYS, DESTINATION_LANGUAGES } = await import('../data/phrases.js');
+const { LANGUAGES, PHRASE_KEYS, CATEGORIES, STARTER_KEYS, DESTINATION_LANGUAGES } = await import('../data/phrases.js');
 const { HELPLINES } = await import('../data/safety.js');
 const { env: loadedEnv } = await import('../config/env.js');
 if (loadedEnv.dbSchema !== 'atp_test_guides') throw new Error(`Refusing to run: tests would use schema "${loadedEnv.dbSchema}".`);
@@ -94,10 +94,21 @@ test('assistant answers only from the guide data', () => {
 
 test('phrase data is complete for every language and destination mapping is valid', () => {
   const codes = new Set(LANGUAGES.map((l) => l.code));
+  const keys = new Set(PHRASE_KEYS.map((p) => p.key));
+  const categories = new Set(CATEGORIES.map((c) => c.key));
+  assert.equal(LANGUAGES.length, 22, 'all 22 scheduled languages');
+  assert.equal(codes.size, 22, 'language codes are unique');
+  for (const p of PHRASE_KEYS) assert.ok(categories.has(p.category), `${p.key} has a known category`);
   for (const lang of LANGUAGES) {
-    for (const { key } of PHRASE_KEYS) {
+    assert.ok(lang.name && lang.native && lang.speech && lang.script && lang.spokenIn, `${lang.code} has its details`);
+    const required = lang.level === 'full' ? [...keys] : STARTER_KEYS;
+    for (const key of required) {
       const p = lang.phrases[key];
       assert.ok(Array.isArray(p) && p[0] && p[1], `${lang.name} is missing "${key}"`);
+    }
+    for (const [key, p] of Object.entries(lang.phrases)) {
+      assert.ok(keys.has(key), `${lang.name} has an unknown phrase "${key}"`);
+      assert.ok(p[0].trim() && p[1].trim() && !/[a-z]/i.test(p[0].replace(/…/g, '')) , `${lang.name} "${key}" script has no English letters`);
     }
   }
   for (const d of DESTS) {
@@ -159,6 +170,15 @@ t('phrases put the local language first, and safety returns helplines and local 
   const p = await api('/phrases?destination=hampi');
   assert.equal(p.status, 200);
   assert.equal(p.data.languages[0].code, 'kn');
+  assert.equal(p.data.languages.length, 22);
+  assert.equal(p.data.categories.length, 7);
+  assert.equal(typeof p.data.translator, 'boolean');
+  assert.equal((await api('/phrases?destination=puri')).data.languages[0].code, 'or');
+
+  const t = await api('/phrases/translate', { method: 'POST', body: { text: 'Hello', from: 'en', to: 'en' } });
+  assert.equal(t.status, 400);
+  assert.equal((await api('/phrases/translate', { method: 'POST', body: { text: '', from: 'en', to: 'hi' } })).status, 400);
+  assert.equal((await api('/phrases/translate', { method: 'POST', body: { text: 'Hello', from: 'en', to: 'xx' } })).status, 400);
 
   const s = await api('/safety?destination=leh-ladakh');
   assert.equal(s.status, 200);

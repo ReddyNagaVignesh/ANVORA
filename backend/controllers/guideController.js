@@ -5,7 +5,8 @@ import { nearbyPlaces } from '../services/external/osm.js';
 import { forecast, lastYearByMonth } from '../services/external/weather.js';
 import { estimateTripCost, suggestStyle, nightlyRoomEstimates, averageEntryFee } from '../services/budgetEstimator.js';
 import { HELPLINES, GENERAL_TIPS, DESTINATION_SAFETY } from '../data/safety.js';
-import { LANGUAGES, PHRASE_KEYS, DESTINATION_LANGUAGES, DESTINATION_LANGUAGE_NOTES } from '../data/phrases.js';
+import { LANGUAGES, PHRASE_KEYS, CATEGORIES, DESTINATION_LANGUAGES, DESTINATION_LANGUAGE_NOTES } from '../data/phrases.js';
+import { translate, translatorAvailable } from '../services/translator.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 
 const OSM_ATTRIBUTION = 'Place data © OpenStreetMap contributors (ODbL)';
@@ -104,10 +105,19 @@ export const getPhrases = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     phrases: PHRASE_KEYS,
+    categories: CATEGORIES,
     languages: [...LANGUAGES].sort((a, b) => order(a) - order(b)),
     recommended: preferred,
     note: (slug && DESTINATION_LANGUAGE_NOTES[slug]) || null,
+    translator: translatorAvailable(),
   });
+});
+
+/** POST /api/phrases/translate — { text, from, to } language codes ('en' for English). AI translation with word meanings. */
+export const translatePhrase = asyncHandler(async (req, res) => {
+  const { text, from, to } = req.body;
+  const result = await translate({ text: text.trim(), from, to });
+  res.json({ success: true, from, to, ...result });
 });
 
 /** POST /api/budget/estimate — cost breakdown for all three travel styles. */

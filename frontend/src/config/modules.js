@@ -25,7 +25,7 @@ export const MODULES = [
   { id: 9, slug: 'weather', path: '/weather', name: 'Weather and Best Time', short: 'Weather', icon: CloudSun, live: true,
     blurb: 'Live forecast, last year month by month, and the best months to go.' },
   { id: 10, slug: 'phrases', path: '/phrases', name: 'Language Assistant', short: 'Phrases', icon: Languages, live: true,
-    blurb: 'Everyday phrases in nine Indian languages, with pronunciation help.' },
+    blurb: 'Phrases in all 22 Indian languages with English meanings, plus a translator.' },
   { id: 11, slug: 'safety', path: '/safety', name: 'Travel Safety', short: 'Safety', icon: ShieldAlert, live: true,
     blurb: 'Emergency numbers, nearby hospitals and police, and practical safety advice.' },
   { id: 12, slug: 'booking', path: '/booking', name: 'Booking Counter', short: 'Booking', icon: Ticket, live: true,

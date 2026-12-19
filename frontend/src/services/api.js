@@ -83,6 +83,7 @@ export const api = {
   },
   safety: (slug) => request(`/safety${slug ? `?destination=${encodeURIComponent(slug)}` : ''}`),
   phrases: (slug) => request(`/phrases${slug ? `?destination=${encodeURIComponent(slug)}` : ''}`),
+  translate: (body) => request('/phrases/translate', { method: 'POST', body, anonymous: true }),
   budget: (body) => request('/budget/estimate', { method: 'POST', body }),
   assistant: (messages) => request('/assistant/chat', { method: 'POST', body: { messages } }),
   assistantStatus: () => request('/assistant/status'),

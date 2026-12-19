@@ -14,14 +14,14 @@ export const geminiChat = {
   label: 'Google Gemini',
   isConfigured: () => Boolean(env.ai.geminiKey),
 
-  async chat({ instructions, messages, maxTokens = 2000, timeoutMs = 45_000 }) {
+  async chat({ instructions, messages, maxTokens = 2000, timeoutMs = 45_000, json = false }) {
     const res = await fetch(`${env.ai.geminiBaseUrl}/models/${encodeURIComponent(env.ai.geminiChatModel)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.ai.geminiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instructions }] },
         contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
-        generationConfig: { maxOutputTokens: maxTokens },
+        generationConfig: { maxOutputTokens: maxTokens, ...(json ? { responseMimeType: 'application/json' } : {}) },
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -43,7 +43,7 @@ export const groqChat = {
   label: 'Groq',
   isConfigured: () => Boolean(env.ai.groqKey),
 
-  async chat({ instructions, messages, maxTokens = 2000, timeoutMs = 45_000 }) {
+  async chat({ instructions, messages, maxTokens = 2000, timeoutMs = 45_000, json = false }) {
     const res = await fetch(`${env.ai.groqBaseUrl}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.ai.groqKey}` },
@@ -51,6 +51,7 @@ export const groqChat = {
         model: env.ai.groqModel,
         messages: [{ role: 'system', content: instructions }, ...messages.map((m) => ({ role: m.role, content: m.content }))],
         max_completion_tokens: maxTokens,
+        ...(json ? { response_format: { type: 'json_object' } } : {}),
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
