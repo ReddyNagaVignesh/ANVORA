@@ -7,7 +7,9 @@ export const getJourneyPlaces = (req, res) => {
   res.set('Cache-Control', 'public, max-age=3600');
   res.json({
     success: true,
-    places: PLACES.map(({ id, name, state, guide }) => ({ id, name, state, guide })),
+    // Compact rows keep this list of every town small: [id, name, state, latitude, longitude, size rank, guide].
+    fields: ['id', 'name', 'state', 'lat', 'lng', 'rank', 'guide'],
+    places: PLACES.map((p) => [p.id, p.name, p.state, Math.round(p.lat * 100) / 100, Math.round(p.lng * 100) / 100, p.guide ? 3 : p.pop >= 100_000 || p.pop === 0 ? 2 : p.pop >= 20_000 ? 1 : 0, p.guide ? 1 : 0]),
   });
 };
 

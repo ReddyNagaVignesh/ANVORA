@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Minus, Plus, ArrowUpDown, TrainFront, Bus, Bike, Car, Plane, ExternalLink, CheckCircle2, AlertTriangle, MapPin, Flag } from 'lucide-react';
+import { Minus, Plus, ArrowUpDown, TrainFront, Bus, Bike, Car, Plane, ExternalLink, CheckCircle2, AlertTriangle, MapPin, Flag, LocateFixed, Search } from 'lucide-react';
 import { PageHeader, Alert, Spinner } from '../components/ui.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { api } from '../services/api.js';
@@ -55,16 +55,100 @@ function Stepper({ label, value, onChange, min, max, suffix }) {
   );
 }
 
-function PlaceSelect({ id, label, value, onChange, places }) {
+const simple = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, '');
+
+/** Best matches for typed text: names that start with it first, then bigger places, then the rest. */
+function searchPlaces(places, text, limit = 8) {
+  const q = simple(text).trim();
+  if (!q) return [];
+  const scored = [];
+  for (const p of places) {
+    const name = simple(p.name);
+    let score = -1;
+    if (name === q) score = 300;
+    else if (name.startsWith(q)) score = 200;
+    else if (name.split(' ').some((w) => w.startsWith(q))) score = 150;
+    else if (q.length >= 3 && name.includes(q)) score = 100;
+    else if (q.length >= 3 && simple(p.state).startsWith(q)) score = 20;
+    if (score >= 0) scored.push([score + p.rank * 10, p]);
+  }
+  return scored.sort((a, b) => b[0] - a[0] || a[1].name.localeCompare(b[1].name)).slice(0, limit).map(([, p]) => p);
+}
+
+/** Type-to-search box over every town in India. */
+function PlaceSearch({ label, value, onChange, places, byId, action }) {
+  const id = useId();
+  const chosen = byId.get(value);
+  const [text, setText] = useState('');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const boxRef = useRef(null);
+  const matches = useMemo(() => searchPlaces(places, text), [places, text]);
+  const shown = chosen ? `${chosen.name}, ${chosen.state}` : '';
+
+  useEffect(() => {
+    const close = (e) => boxRef.current && !boxRef.current.contains(e.target) && setOpen(false);
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+
+  const pick = (p) => {
+    onChange(p.id);
+    setText('');
+    setOpen(false);
+  };
+  const onKey = (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive((i) => Math.min(i + 1, matches.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)); }
+    else if (e.key === 'Enter' && open && matches[active]) { e.preventDefault(); pick(matches[active]); }
+    else if (e.key === 'Escape') { setOpen(false); setText(''); }
+  };
+
   return (
-    <label htmlFor={id} className="block">
-      <span className="label">{label}</span>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="input font-display text-lg">
-        {places.map((p) => (
-          <option key={p.id} value={p.id}>{p.name}, {p.state}</option>
-        ))}
-      </select>
-    </label>
+    <div ref={boxRef} className="relative">
+      <div className="flex items-baseline justify-between">
+        <label htmlFor={id} className="label">{label}</label>
+        {action}
+      </div>
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
+        <input
+          id={id}
+          type="text"
+          role="combobox"
+          aria-expanded={open && matches.length > 0}
+          aria-controls={`${id}-list`}
+          aria-autocomplete="list"
+          autoComplete="off"
+          value={open || text ? text : shown}
+          placeholder={places.length ? 'Type a town or city' : 'Loading places…'}
+          onFocus={() => { setOpen(true); setText(''); setActive(0); }}
+          onChange={(e) => { setText(e.target.value); setOpen(true); setActive(0); }}
+          onKeyDown={onKey}
+          className="input pl-9 font-display text-lg"
+        />
+      </div>
+      {open && text.trim() && (
+        <ul id={`${id}-list`} role="listbox" className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto border border-sand-300 bg-[#fffdf8] shadow-lift dark:border-ink-700 dark:bg-ink-900">
+          {matches.length ? matches.map((p, i) => (
+            <li
+              key={p.id}
+              role="option"
+              aria-selected={i === active}
+              onMouseDown={(e) => { e.preventDefault(); pick(p); }}
+              onMouseEnter={() => setActive(i)}
+              className={`cursor-pointer px-3 py-2 text-sm ${i === active ? 'bg-sand-100 dark:bg-ink-800' : ''}`}
+            >
+              <span className="text-ink-900 dark:text-white">{p.name}</span>
+              <span className="text-ink-500">, {p.state}</span>
+              {p.guide ? <span className="accent-italic ml-2 text-xs">in our guide</span> : null}
+            </li>
+          )) : (
+            <li className="px-3 py-2 text-sm text-ink-500">No town by that name. Try another spelling, or the nearest bigger town.</li>
+          )}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -118,6 +202,7 @@ export default function BookingCounterPage() {
   useDocumentTitle('Booking counter');
   const [params, setParams] = useSearchParams();
   const [places, setPlaces] = useState([]);
+  const [locating, setLocating] = useState('');
   const [from, setFrom] = useState(params.get('from') || 'guntur');
   const [to, setTo] = useState(params.get('to') || 'hyderabad');
   const [travellers, setTravellers] = useState(2);
@@ -129,7 +214,10 @@ export default function BookingCounterPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    api.journey.places().then((d) => setPlaces(d.places)).catch((e) => setError(e.message));
+    api.journey
+      .places()
+      .then((d) => setPlaces(d.places.map((row) => Object.fromEntries(d.fields.map((f, i) => [f, row[i]])))))
+      .catch((e) => setError(e.message));
   }, []);
 
   // Keep the chosen places in the address, so a journey can be shared or bookmarked.
@@ -158,6 +246,30 @@ export default function BookingCounterPage() {
     return () => clearTimeout(id);
   }, [from, to, travellers, returnTrip, days, budget]);
 
+  const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
+
+  // Start from the town nearest to you. Your position is only used here in the browser.
+  const fromMyLocation = () => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setLocating('This browser can’t share your location.');
+      return;
+    }
+    setLocating('Finding you…');
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        let best = null;
+        for (const p of places) {
+          const d = (p.lat - coords.latitude) ** 2 + ((p.lng - coords.longitude) * Math.cos((coords.latitude * Math.PI) / 180)) ** 2;
+          if (!best || d < best.d) best = { p, d };
+        }
+        if (best) setFrom(best.p.id);
+        setLocating('');
+      },
+      (err) => setLocating(err.code === 1 ? 'Location is turned off for this site. Allow it in your browser’s settings, or type your town.' : 'Couldn’t find your location just now. Please type your town.'),
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 300_000 }
+    );
+  };
+
   const legsNote = returnTrip ? 'there and back' : 'one way';
   const busSite = result ? STATE_BUS_SITES[result.from.state] : null;
   const groupLabel = `${travellers} ${travellers > 1 ? 'people' : 'person'}`;
@@ -178,7 +290,19 @@ export default function BookingCounterPage() {
         <div className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {places.length ? (
             <>
-              <PlaceSelect id="from" label="From" value={from} onChange={setFrom} places={places} />
+              <PlaceSearch
+                label="From"
+                value={from}
+                onChange={setFrom}
+                places={places}
+                byId={byId}
+                action={(
+                  <button type="button" onClick={fromMyLocation} className="inline-flex items-center gap-1 text-xs text-marigold-600 hover:underline dark:text-marigold-300">
+                    <LocateFixed className="size-3.5" aria-hidden="true" /> Use my location
+                  </button>
+                )}
+              />
+              {locating && <p className="-mt-3 text-xs text-ink-500" role="status">{locating}</p>}
               <button
                 type="button"
                 onClick={() => { setFrom(to); setTo(from); }}
@@ -186,12 +310,12 @@ export default function BookingCounterPage() {
               >
                 <ArrowUpDown className="size-4" aria-hidden="true" /> Swap
               </button>
-              <PlaceSelect id="to" label="To" value={to} onChange={setTo} places={places} />
+              <PlaceSearch label="To" value={to} onChange={setTo} places={places} byId={byId} />
             </>
           ) : (
             !error && <div className="grid h-40 place-items-center"><Spinner className="size-6 text-marigold-500" /></div>
           )}
-          <p className="text-xs text-ink-400">Your town isn’t listed? Pick the nearest one on the list.</p>
+          <p className="text-xs text-ink-400">Covers {places.length ? `${places.length.toLocaleString('en-IN')} towns and cities` : 'towns and cities'} across India. For a village, pick the nearest town.</p>
 
           <fieldset>
             <legend className="label">Trip</legend>
@@ -432,6 +556,7 @@ export default function BookingCounterPage() {
                   <p className="mt-2 text-sm text-ink-500">
                     IRCTC, bus companies and ride apps don’t share live prices with other websites, so these are estimates from the official fare tables and government-set rates below. They are not live quotes. The price on the booking site is the one you pay.
                   </p>
+                  <p className="mt-2 text-xs text-ink-500">Town names and positions: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer" className="link-draw text-marigold-600 dark:text-marigold-300">GeoNames</a> (CC BY 4.0).</p>
                   <ul className="mt-3 space-y-1.5 text-xs text-ink-500">
                     {sourceList.map((s) => (
                       <li key={s.url}>— <a href={s.url} target="_blank" rel="noreferrer" className="link-draw text-marigold-600 dark:text-marigold-300">{s.label}</a></li>

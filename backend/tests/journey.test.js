@@ -102,12 +102,24 @@ test('flights use the nearest airports, include airport cabs and are skipped on 
   assert.equal(jp.planJourney({ from: 'guntur', to: 'tenali', travellers: 1 }).flights, null);
 });
 
-test('GET /journey/places lists guide destinations and towns', async () => {
+test('GET /journey/places lists guide destinations and every town', async () => {
   const res = await fetch(`${base}/journey/places`);
   const data = await res.json();
   assert.equal(res.status, 200);
-  assert.ok(data.places.find((p) => p.id === 'guntur'));
-  assert.ok(data.places.find((p) => p.id === 'goa' && p.guide));
+  const rows = data.places.map((r) => Object.fromEntries(data.fields.map((f, i) => [f, r[i]])));
+  assert.ok(rows.length > 3000, `only ${rows.length} places`);
+  assert.ok(rows.find((p) => p.id === 'guntur'));
+  assert.ok(rows.find((p) => p.id === 'tuni' && p.state === 'Andhra Pradesh'));
+  assert.ok(rows.find((p) => p.id === 'goa' && p.guide === 1));
+  assert.equal(new Set(rows.map((p) => p.id)).size, rows.length, 'ids are unique');
+  assert.ok(rows.every((p) => /^[a-z0-9-]{2,60}$/.test(p.id)), 'ids pass the route check');
+});
+
+test('a small town like Tuni gets fares and a note about its station', () => {
+  const r = jp.planJourney({ from: 'tuni', to: 'hyderabad', travellers: 1 });
+  assert.equal(r.from.name, 'Tuni');
+  assert.ok(r.trains && r.buses && r.flights);
+  assert.ok(r.tips.some((t) => t.includes('Tuni')));
 });
 
 test('POST /journey/estimate answers and validates', async () => {

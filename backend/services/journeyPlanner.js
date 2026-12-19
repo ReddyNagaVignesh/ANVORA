@@ -6,6 +6,7 @@
 import { destinations } from '../data/destinations.js';
 import { TOWNS, NO_RAIL, ISLANDS } from '../data/journeyPlaces.js';
 import { AIRPORTS } from '../data/airports.js';
+import { INDIA_TOWNS } from '../data/indiaTowns.js';
 import { estimateTripCost } from './budgetEstimator.js';
 
 // ---------- Sources ----------
@@ -80,9 +81,13 @@ const destinationPlaces = destinations.map((d) => ({
   noRail: NO_RAIL.has(d.slug),
   island: ISLANDS.has(d.slug),
 }));
-const townPlaces = TOWNS.map(([id, name, state, lat, lng]) => ({ id, name, state, lat, lng, guide: false, noRail: false, island: false }));
+const townPlaces = TOWNS.map(([id, name, state, lat, lng]) => ({ id, name, state, lat, lng, guide: false, noRail: false, island: false, pop: 0 }));
+// Every other town in India with about 1,000 people or more (GeoNames). Whether each has a railway station isn't known.
+const geoTowns = INDIA_TOWNS.map(([id, name, state, lat, lng, pop]) => ({
+  id, name, state, lat, lng, pop, guide: false, noRail: false, railUnknown: true, island: ['Andaman & Nicobar', 'Lakshadweep'].includes(state),
+}));
 
-export const PLACES = [...destinationPlaces, ...townPlaces].sort((a, b) => a.name.localeCompare(b.name));
+export const PLACES = [...destinationPlaces, ...townPlaces, ...geoTowns].sort((a, b) => a.name.localeCompare(b.name));
 const BY_ID = new Map(PLACES.map((p) => [p.id, p]));
 export const findPlace = (id) => BY_ID.get(id) || null;
 
@@ -475,7 +480,7 @@ function stayFor(place, days, travellers) {
   return stay;
 }
 
-const brief = (p) => ({ id: p.id, name: p.name, state: p.state, guide: p.guide, noRail: p.noRail });
+const brief = (p) => ({ id: p.id, name: p.name, state: p.state, guide: p.guide, noRail: p.noRail, railUnknown: Boolean(p.railUnknown) });
 
 /** Three friendly plans: the cheapest, the best value (comfortable enough, still cheap) and the most comfortable. */
 function buildPlans(opts, { travellers, budget, stay }) {
@@ -557,6 +562,10 @@ function buildSteps(r, opts) {
 
 function buildTips(r, { travellers }) {
   const tips = [];
+  if (r.trains && (r.from.railUnknown || r.to.railUnknown)) {
+    const towns = [r.from, r.to].filter((p) => p.railUnknown).map((p) => p.name).join(' and ');
+    tips.push(`Not every town has a railway station. If ${towns} has none, book the train to the nearest big station and take a bus or auto for the last stretch.`);
+  }
   if (r.trains) {
     tips.push('Train tickets open for booking 60 days ahead. Tatkal tickets open the day before travel, at 10 AM for AC classes and 11 AM for sleeper, and need an Aadhaar-verified IRCTC account.');
     tips.push('Rajdhani, Shatabdi, Vande Bharat and similar premium trains cost more than these Mail/Express fares, and usually include meals.');
