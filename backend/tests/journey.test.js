@@ -106,3 +106,12 @@ test('POST /journey/estimate answers and validates', async () => {
   const bad = await post('/journey/estimate', { from: 'guntur', to: 'tirupati', travellers: 0 });
   assert.equal(bad.status, 400);
 });
+
+test('a car is never slower than a bus over the same road, short or long', () => {
+  for (const km of [10, 27, 45, 60, 61, 120, 300, 900]) {
+    assert.ok(jp.hoursFor('city', km) <= jp.hoursFor('bus', km), `city ride slower than bus at ${km} km`);
+    assert.ok(jp.hoursFor('cab', km) <= jp.hoursFor('bus', km), `cab slower than bus at ${km} km`);
+  }
+  const r = jp.planJourney({ from: 'guntur', to: 'tenali', travellers: 2 });
+  assert.ok(r.cityRides.hours <= r.buses.hours);
+});

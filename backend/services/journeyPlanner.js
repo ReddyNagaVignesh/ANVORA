@@ -207,8 +207,17 @@ export function outstationFare(cab, roadKm, { returnTrip = false } = {}) {
 
 // ---------- Times ----------
 
-const SPEED = { train: 55, bus: 45, cab: 55, city: 22 };
-export const hoursFor = (mode, km) => Math.max(0.25, km / SPEED[mode] + (mode === 'cab' && km > 250 ? Math.floor(km / 250) * 0.5 : 0));
+// Average speeds in km/h, stops included. Short trips between nearby towns run through town traffic,
+// so road vehicles are slower there; a bus is always a little slower than a car over the same road.
+const SPEED = {
+  train: 55,
+  bus: (km) => (km <= CITY_RIDE_MAX_KM ? 30 : 45),
+  cab: (km) => (km <= CITY_RIDE_MAX_KM ? 36 : 55),
+};
+SPEED.city = SPEED.cab;
+const speedFor = (mode, km) => (typeof SPEED[mode] === 'function' ? SPEED[mode](km) : SPEED[mode]);
+export const hoursFor = (mode, km) =>
+  Math.max(0.25, km / speedFor(mode, km) + (mode === 'cab' && km > 250 ? Math.floor(km / 250) * 0.5 : 0));
 
 // ---------- The whole estimate ----------
 
