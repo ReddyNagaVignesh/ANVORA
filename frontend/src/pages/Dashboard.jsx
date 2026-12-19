@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { CalendarDays, Users, Trash2, ArrowRight, Plane, Lock, Check } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { CalendarDays, Users, Trash2, ArrowRight, Plane, Lock, Check, LogOut, ShieldCheck } from 'lucide-react';
 import { PageHeader, Alert, Spinner, SourceBadge, Field } from '../components/ui.jsx';
 import SmartImage from '../components/SmartImage.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { api } from '../services/api.js';
+import { useDestinations } from '../hooks/useDestinations.js';
 import { INTERESTS, formatINR } from '../config/modules.js';
-
-const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+import Overview, { Avatar, STYLES, fmt, summarise, tripDays } from './DashboardOverview.jsx';
 
 const TABS = [
+  { value: 'overview', label: 'Overview' },
   { value: 'upcoming', label: 'Upcoming trips' },
   { value: 'past', label: 'Past trips' },
   { value: 'all', label: 'My trips' },
@@ -25,9 +26,20 @@ const EMPTY = {
 
 export default function Dashboard() {
   useDocumentTitle('Dashboard');
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'upcoming';
+  const tab = TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'overview';
+  const { destinations, loading: loadingPlaces } = useDestinations();
+  const showTab = (value) => {
+    setParams(value === 'overview' ? {} : { tab: value }, { replace: true });
+    window.scrollTo({ top: document.getElementById('dashboard-tabs')?.offsetTop - 80 || 0, behavior: 'smooth' });
+  };
+  // Leave the page first, so the sign-in guard on this page doesn't send you to the login screen.
+  const signOut = () => {
+    navigate('/', { replace: true, flushSync: true });
+    logout();
+  };
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -50,35 +62,33 @@ export default function Dashboard() {
     }
   };
 
-  const today = new Date(new Date().toDateString());
-  const upcoming = trips
-    .filter((t) => new Date(t.endDate) >= today)
-    .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
-  const past = trips.filter((t) => new Date(t.endDate) < today);
-  const totalBudget = trips.reduce((s, t) => s + (t.plan?.budgetBreakdown?.total || 0), 0);
+  const { upcoming, past, spend: totalBudget, states } = summarise(trips, destinations, user);
   const places = new Set(trips.map((t) => t.destinationName)).size;
+  const travelDays = trips.reduce((s, t) => s + tripDays(t), 0);
   const shown = { upcoming, past, all: trips }[tab];
   const counts = { upcoming: upcoming.length, past: past.length, all: trips.length };
 
   return (
     <>
-      <PageHeader eyebrow="My trips" title={`Namaste, ${user.name.split(' ')[0]}.`} subtitle="Everything you have saved, soonest first.">
-        <dl className="mt-8 flex max-w-2xl flex-wrap gap-x-10 gap-y-4 border-t border-sand-300 pt-4 dark:border-ink-700">
-          <Stat label="Coming up" value={upcoming.length} />
-          <Stat label="Places" value={places} />
-          <Stat label="Planned spend" value={formatINR(totalBudget)} />
+      <PageHeader eyebrow="My trips" title={`Namaste, ${user.name.split(' ')[0]}.`} subtitle="Your trips, your profile and places picked for you.">
+        <dl className="mt-8 flex max-w-3xl flex-wrap gap-x-10 gap-y-4 border-t border-sand-300 pt-4 dark:border-ink-700">
+          <Stat label="Coming up" value={loading ? '–' : upcoming.length} />
+          <Stat label="Places" value={loading ? '–' : places} />
+          <Stat label="States" value={loading || loadingPlaces ? '–' : states.size} />
+          <Stat label="Days of travel" value={loading ? '–' : travelDays} />
+          <Stat label="Planned spend" value={loading ? '–' : formatINR(totalBudget)} />
         </dl>
       </PageHeader>
 
       <div className="container-page py-10">
-        <div role="tablist" aria-label="Dashboard sections" className="mb-8 flex flex-wrap gap-2">
+        <div id="dashboard-tabs" role="tablist" aria-label="Dashboard sections" className="mb-8 flex flex-wrap gap-2">
           {TABS.map((t) => (
             <button
               key={t.value}
               type="button"
               role="tab"
               aria-selected={tab === t.value}
-              onClick={() => setParams(t.value === 'upcoming' ? {} : { tab: t.value }, { replace: true })}
+              onClick={() => setParams(t.value === 'overview' ? {} : { tab: t.value }, { replace: true })}
               className={`chip ${tab === t.value ? 'chip-active' : ''}`}
             >
               {t.label}
@@ -87,8 +97,17 @@ export default function Dashboard() {
           ))}
         </div>
 
-        {tab === 'profile' ? (
-          <ProfileSettings />
+        {tab === 'overview' ? (
+          loading ? (
+            <div className="grid place-items-center py-20 text-lagoon-600"><Spinner className="size-8" /></div>
+          ) : (
+            <>
+              {error && <Alert type="error" className="mb-6">{error}</Alert>}
+              <Overview user={user} trips={trips} destinations={destinations} loadingPlaces={loadingPlaces} onTab={showTab} onSignOut={signOut} />
+            </>
+          )
+        ) : tab === 'profile' ? (
+          <ProfileSettings onSignOut={signOut} />
         ) : (
           <>
             <div className="mb-6 flex items-center justify-between">
@@ -147,20 +166,6 @@ function TripCard({ trip: t, onDelete }) {
   );
 }
 
-const STYLES = [
-  { value: 'budget', label: 'Budget', hint: 'Hostels, trains' },
-  { value: 'standard', label: 'Standard', hint: '3★ hotels' },
-  { value: 'luxury', label: 'Luxury', hint: 'Premium stays' },
-];
-
-const initials = (name) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('');
-
 const fromUser = (u) => ({
   name: u.name || '',
   homeCity: u.homeCity || '',
@@ -168,7 +173,7 @@ const fromUser = (u) => ({
   interests: u.preferences?.interests || [],
 });
 
-function ProfileSettings() {
+function ProfileSettings({ onSignOut }) {
   const { user, setUser } = useAuth();
   const [form, setForm] = useState(() => fromUser(user));
   const [saving, setSaving] = useState(false);
@@ -207,18 +212,36 @@ function ProfileSettings() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
-      <aside className="card flex flex-col items-center p-6 text-center lg:self-start">
-        {user.avatar ? (
-          <img src={user.avatar} alt="" referrerPolicy="no-referrer" className="size-24 rounded-full object-cover" />
-        ) : (
-          <span className="grid size-24 place-items-center rounded-full bg-ink-900 font-display text-3xl text-sand-50 dark:bg-sand-100 dark:text-ink-950" aria-hidden="true">
-            {initials(user.name)}
-          </span>
-        )}
-        <p className="mt-4 font-display text-2xl text-ink-900 dark:text-white">{user.name}</p>
-        <p className="mt-1 text-sm break-all text-ink-500 dark:text-ink-300">{user.email}</p>
-        {user.homeCity && <p className="mt-1 text-sm text-ink-500 dark:text-ink-300">From {user.homeCity}</p>}
-        {user.createdAt && <p className="mt-4 text-xs text-ink-400">Member since {fmt(user.createdAt)}</p>}
+      <aside className="space-y-6 lg:self-start">
+        <div className="card flex flex-col items-center p-6 text-center">
+          <Avatar user={user} />
+          <p className="mt-4 font-display text-2xl text-ink-900 dark:text-white">{user.name}</p>
+          <p className="mt-1 text-sm break-all text-ink-500 dark:text-ink-300">{user.email}</p>
+          {user.homeCity && <p className="mt-1 text-sm text-ink-500 dark:text-ink-300">From {user.homeCity}</p>}
+          {user.createdAt && <p className="mt-4 text-xs text-ink-400">Member since {fmt(user.createdAt)}</p>}
+        </div>
+
+        <section className="card p-6" aria-labelledby="account-heading">
+          <h2 id="account-heading" className="flex items-center gap-2 font-display text-xl text-ink-900 dark:text-white">
+            <ShieldCheck className="size-5 text-lagoon-600 dark:text-lagoon-300" aria-hidden="true" /> Account
+          </h2>
+          <dl className="mt-4 space-y-3 text-sm">
+            <div>
+              <dt className="text-ink-500 dark:text-ink-400">Sign-in email</dt>
+              <dd className="break-all text-ink-800 dark:text-ink-100">{user.email}</dd>
+            </div>
+            {user.updatedAt && (
+              <div>
+                <dt className="text-ink-500 dark:text-ink-400">Profile last changed</dt>
+                <dd className="text-ink-800 dark:text-ink-100">{fmt(user.updatedAt)}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="mt-4 text-xs text-ink-500 dark:text-ink-400">
+            Only you can see your profile and saved trips. Read how we use your data in the <Link to="/privacy" className="underline">privacy page</Link>. To delete your account, ask us on the <Link to="/contact" className="underline">contact page</Link>.
+          </p>
+          <button type="button" onClick={onSignOut} className="btn-outline mt-5 w-full py-2"><LogOut className="size-4" /> Sign out</button>
+        </section>
       </aside>
 
       <form onSubmit={save} className="card space-y-6 p-6" noValidate>
