@@ -11,8 +11,8 @@ const COLORS = { restaurant: '#a1442a', cafe: '#2b3d63', 'fast food': '#d4704f',
 const colorFor = (p) => COLORS[p.type] || '#7f786d';
 
 export default function FoodPage() {
-  useDocumentTitle('Food explorer');
   const { slug, setSlug, destination, destinations } = useDestinationParam('amritsar');
+  useDocumentTitle(destination ? `What to eat in ${destination.name}` : 'Food explorer');
   const { data, loading, error, retry } = usePlaces(slug, 'food');
   const [type, setType] = useState('all');
   const [veg, setVeg] = useState(false);

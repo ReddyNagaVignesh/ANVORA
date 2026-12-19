@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "journey:bundle": "node scripts/build-journey.mjs"
+    "journey:bundle": "node scripts/build-journey.mjs",
+    "prebuild": "node scripts/build-seo.mjs",
+    "seo:build": "node scripts/build-seo.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

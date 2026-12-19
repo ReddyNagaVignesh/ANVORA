@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /dashboard
+Disallow: /trips/
+Disallow: /itineraries
+
+Sitemap: https://anvora-web-beta.vercel.app/sitemap.xml

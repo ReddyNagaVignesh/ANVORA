@@ -30,8 +30,8 @@ function advice(current, daily) {
 }
 
 export default function WeatherPage() {
-  useDocumentTitle('Weather and best time');
   const { slug, setSlug, destination, destinations } = useDestinationParam('jaipur');
+  useDocumentTitle(destination ? `Best time to visit ${destination.name}: weather` : 'Weather and best time');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
