@@ -58,6 +58,12 @@ router.patch(
   protect,
   body('name').optional().trim().isLength({ min: 2, max: 60 }).withMessage('Name must be 2–60 characters.'),
   body('homeCity').optional().trim().isLength({ max: 60 }),
+  body('phone')
+    .optional()
+    .isString()
+    .trim()
+    .matches(/^$|^\+?[0-9][0-9 ()-]{5,18}[0-9]$/)
+    .withMessage('Phone number must be 7–20 digits, with + and spaces if you like.'),
   body('preferences.travelStyle').optional().isIn(['budget', 'standard', 'luxury']),
   body('preferences.interests').optional().isArray({ max: 12 }),
   validate,

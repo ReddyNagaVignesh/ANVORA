@@ -127,6 +127,20 @@ t('login rejects a wrong password and accepts the right one', async () => {
   assert.equal(me.data.user.email, 'test@example.com');
 });
 
+t('profile keeps an optional phone number that only its owner sees', async () => {
+  const bad = await api('/auth/me', { method: 'PATCH', token, body: { phone: 'call me' } });
+  assert.equal(bad.status, 400);
+  const set = await api('/auth/me', { method: 'PATCH', token, body: { phone: '+91 98765 43210', homeCity: 'Tuni' } });
+  assert.equal(set.status, 200);
+  assert.equal(set.data.user.phone, '+91 98765 43210');
+  const kept = await api('/auth/me', { method: 'PATCH', token, body: { homeCity: 'Guntur' } });
+  assert.equal(kept.data.user.phone, '+91 98765 43210');
+  const cleared = await api('/auth/me', { method: 'PATCH', token, body: { phone: '' } });
+  assert.equal(cleared.data.user.phone, '');
+  const anon = await api('/auth/me');
+  assert.equal(anon.status, 401);
+});
+
 t('trip generator validates its form', async () => {
   const past = await api('/trips/generate', {
     method: 'POST',

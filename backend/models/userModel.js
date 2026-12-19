@@ -9,6 +9,7 @@ const toUser = (r) =>
     email: r.email,
     avatar: r.avatar,
     homeCity: r.home_city,
+    phone: r.phone || '',
     preferences: { interests: r.interests, travelStyle: r.travel_style },
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -74,16 +75,18 @@ export const userModel = {
   },
 
   /** Updates only the fields provided. */
-  async update(id, { name, homeCity, interests, travelStyle }) {
+  async update(id, { name, homeCity, interests, travelStyle, phone }) {
+    // phone: undefined keeps it, '' clears it.
     const { rows } = await query(
       `UPDATE ${tbl('users')} SET
          name = COALESCE($2, name),
          home_city = COALESCE($3, home_city),
          interests = COALESCE($4, interests),
          travel_style = COALESCE($5, travel_style),
+         phone = CASE WHEN $6::text IS NULL THEN phone ELSE NULLIF($6, '') END,
          updated_at = now()
        WHERE id = $1 RETURNING *`,
-      [id, name ?? null, homeCity ?? null, interests ?? null, travelStyle ?? null]
+      [id, name ?? null, homeCity ?? null, interests ?? null, travelStyle ?? null, phone ?? null]
     );
     return toUser(rows[0]);
   },

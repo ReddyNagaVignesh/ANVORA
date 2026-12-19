@@ -115,8 +115,8 @@ function pickPlaces(destinations, planned, user) {
 export function profileChecks(user, trips) {
   return [
     { done: Boolean(user.name?.trim()), label: 'Your name' },
-    { done: Boolean(user.homeCity?.trim()), label: 'Your home city', tab: 'profile' },
-    { done: (user.preferences?.interests || []).length > 0, label: 'What you like to do', tab: 'profile' },
+    { done: Boolean(user.homeCity?.trim()), label: 'Your home city', tab: 'edit' },
+    { done: (user.preferences?.interests || []).length > 0, label: 'What you like to do', tab: 'edit' },
     { done: trips.length > 0, label: 'Your first trip', to: '/plan' },
   ];
 }
@@ -152,7 +152,7 @@ export default function Overview({ user, trips, destinations, loadingPlaces, onT
           </div>
 
           <dl className="mt-6 space-y-3 border-t border-sand-300 pt-4 text-sm dark:border-ink-700">
-            <Row label="Home city">{user.homeCity || <button type="button" onClick={() => onTab('profile')} className="text-marigold-600 hover:underline dark:text-marigold-300">Add it</button>}</Row>
+            <Row label="Home city">{user.homeCity || <button type="button" onClick={() => onTab('edit')} className="text-marigold-600 hover:underline dark:text-marigold-300">Add it</button>}</Row>
             <Row label="Travel style">{style.label} <span className="text-ink-400">· {style.hint}</span></Row>
             {user.createdAt && <Row label="Member since">{fmt(user.createdAt)}</Row>}
           </dl>
@@ -171,7 +171,7 @@ export default function Overview({ user, trips, destinations, loadingPlaces, onT
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" onClick={() => onTab('profile')} className="btn-outline flex-1 py-2"><Pencil className="size-4" /> Edit profile</button>
+            <button type="button" onClick={() => onTab('edit')} className="btn-outline flex-1 py-2"><Pencil className="size-4" /> Edit profile</button>
             <button type="button" onClick={onSignOut} className="btn-ghost py-2"><LogOut className="size-4" /> Sign out</button>
           </div>
         </section>

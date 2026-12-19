@@ -10,7 +10,7 @@ const SECTIONS = [
     points: [
       'Your account: your name and email address. If you sign up with a password, we keep only a scrambled (hashed) copy of it, never the password itself.',
       'If you continue with Google: your name, email address, profile picture and Google account ID, which Google shares with us when you agree on its sign-in screen. We use these only to create your account and sign you in.',
-      'Your travel preferences, if you add them: home city, interests and travel style.',
+      'Your profile details, if you add them: home city, phone number, interests and travel style. Only you can see them.',
       'Trips you save: the destination, dates, number of travellers, budget, interests and the day-by-day plan.',
       'Messages you send from the Contact page: your name, email address, topic and message.',
     ],

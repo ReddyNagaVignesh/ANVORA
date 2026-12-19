@@ -22,10 +22,11 @@ export const login = asyncHandler(async (req, res) => {
 export const me = (req, res) => res.json({ success: true, user: req.user });
 
 export const updateProfile = asyncHandler(async (req, res) => {
-  const { name, homeCity, preferences = {} } = req.body;
+  const { name, homeCity, phone, preferences = {} } = req.body;
   const user = await userModel.update(req.user.id, {
     name,
     homeCity,
+    phone,
     interests: preferences.interests,
     travelStyle: preferences.travelStyle,
   });
