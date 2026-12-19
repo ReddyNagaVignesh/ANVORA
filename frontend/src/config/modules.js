@@ -1,6 +1,6 @@
 import {
   Sparkles, Wallet, MessageCircle, Map, Hotel, UtensilsCrossed,
-  CalendarDays, Gem, CloudSun, Languages, ShieldAlert,
+  CalendarDays, Gem, CloudSun, Languages, ShieldAlert, Ticket,
 } from 'lucide-react';
 
 // The 11 product modules. `live: true` once a module is built and tested;
@@ -28,6 +28,8 @@ export const MODULES = [
     blurb: 'Everyday phrases in nine Indian languages, with pronunciation help.' },
   { id: 11, slug: 'safety', path: '/safety', name: 'Travel Safety', short: 'Safety', icon: ShieldAlert, live: true,
     blurb: 'Emergency numbers, nearby hospitals and police, and practical safety advice.' },
+  { id: 12, slug: 'booking', path: '/booking', name: 'Booking Counter', short: 'Booking', icon: Ticket, live: true,
+    blurb: 'Train, bus, cab and bike taxi fares between two places, with a budget plan, a step-by-step journey and links to book.' },
 ];
 
 export const INTERESTS = [

@@ -26,6 +26,7 @@ const SafetyPage = lazy(() => import('./pages/SafetyPage.jsx'));
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.jsx'));
+const BookingCounterPage = lazy(() => import('./pages/BookingCounterPage.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const MODULE_PAGES = {
@@ -40,6 +41,7 @@ const MODULE_PAGES = {
   weather: <WeatherPage />,
   phrases: <PhrasesPage />,
   safety: <SafetyPage />,
+  booking: <BookingCounterPage />,
 };
 
 const router = createBrowserRouter([

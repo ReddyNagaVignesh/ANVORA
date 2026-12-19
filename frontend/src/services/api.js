@@ -88,6 +88,11 @@ export const api = {
   assistantStatus: () => request('/assistant/status'),
   contact: (body) => request('/contact', { method: 'POST', body }),
 
+  journey: {
+    places: () => request('/journey/places', { anonymous: true }),
+    estimate: (body) => request('/journey/estimate', { method: 'POST', body, anonymous: true }),
+  },
+
   trips: {
     generate: (body) => request('/trips/generate', { method: 'POST', body }),
     save: (body) => request('/trips', { method: 'POST', body }),

@@ -9,6 +9,7 @@ import destinationRoutes from './routes/destinationRoutes.js';
 import tripRoutes from './routes/tripRoutes.js';
 import mapRoutes from './routes/mapRoutes.js';
 import guideRoutes from './routes/guideRoutes.js';
+import journeyRoutes from './routes/journeyRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 /**
@@ -44,6 +45,7 @@ export function createApp() {
   app.use('/api/destinations', destinationRoutes);
   app.use('/api/trips', tripRoutes);
   app.use('/api/map', mapRoutes);
+  app.use('/api/journey', journeyRoutes);
   app.use('/api', guideRoutes);
 
   app.use('/api', notFound);
