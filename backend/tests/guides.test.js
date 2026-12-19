@@ -179,6 +179,10 @@ t('phrases put the local language first, and safety returns helplines and local 
   assert.equal(t.status, 400);
   assert.equal((await api('/phrases/translate', { method: 'POST', body: { text: '', from: 'en', to: 'hi' } })).status, 400);
   assert.equal((await api('/phrases/translate', { method: 'POST', body: { text: 'Hello', from: 'en', to: 'xx' } })).status, 400);
+  assert.equal((await api('/phrases/speak?lang=xx&text=hi')).status, 400);
+  assert.equal((await api('/phrases/speak?lang=te')).status, 400);
+  assert.equal((await api('/phrases/transcribe', { method: 'POST', body: { audio: 'not audio!', lang: 'te' } })).status, 400);
+  assert.equal(typeof p.data.speech, 'boolean');
 
   const s = await api('/safety?destination=leh-ladakh');
   assert.equal(s.status, 200);

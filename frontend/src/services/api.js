@@ -84,6 +84,21 @@ export const api = {
   safety: (slug) => request(`/safety${slug ? `?destination=${encodeURIComponent(slug)}` : ''}`),
   phrases: (slug) => request(`/phrases${slug ? `?destination=${encodeURIComponent(slug)}` : ''}`),
   translate: (body) => request('/phrases/translate', { method: 'POST', body, anonymous: true }),
+  transcribe: (body) => request('/phrases/transcribe', { method: 'POST', body, anonymous: true }),
+  /** WAV audio of `text` read aloud in language `lang`, as a Blob. */
+  speak: async (lang, text) => {
+    let res;
+    try {
+      res = await fetch(`${BASE}/phrases/speak?${new URLSearchParams({ lang, text })}`);
+    } catch {
+      throw new ApiError('Cannot reach the server to play the sound.', 0);
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new ApiError(data.message || `Sound failed (${res.status}).`, res.status);
+    }
+    return res.blob();
+  },
   budget: (body) => request('/budget/estimate', { method: 'POST', body }),
   assistant: (messages) => request('/assistant/chat', { method: 'POST', body: { messages } }),
   assistantStatus: () => request('/assistant/status'),

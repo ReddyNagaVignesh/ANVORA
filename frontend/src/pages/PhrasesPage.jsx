@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, Copy, Check, Search, Mic, MicOff, ArrowLeftRight, Languages, Maximize2, X, BookOpen, Globe2, Phone } from 'lucide-react';
+import { Volume2, Copy, Check, Search, Mic, Square, ArrowLeftRight, Languages, Maximize2, X, BookOpen, Globe2, Phone } from 'lucide-react';
 import { PageHeader, Alert, Spinner } from '../components/ui.jsx';
 import { DestinationSelect, useDestinationParam } from '../components/guide.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
@@ -30,14 +30,90 @@ function voiceFor(voices, speech) {
   return voices.find((v) => norm(v).startsWith(want)) || voices.find((v) => norm(v).split('-')[0] === base) || null;
 }
 
-function speakWith(voice, speech, text) {
-  if (!voice || !text) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice;
-  u.lang = speech;
-  u.rate = 0.85;
-  window.speechSynthesis.speak(u);
+/**
+ * Plays text aloud: the browser's own voice when it has one for the language, otherwise ANVORA's online voice.
+ * Returns { play(id, text, language), busy, playing, error }.
+ */
+function useSpeaker(voices, online) {
+  const [busy, setBusy] = useState(null);
+  const [playing, setPlaying] = useState(null);
+  const [error, setError] = useState({ id: null, message: '' });
+  const urls = useRef(new Map());
+  const audio = useRef(null);
+
+  useEffect(() => () => {
+    audio.current?.pause();
+    urls.current.forEach((u) => URL.revokeObjectURL(u));
+  }, []);
+
+  const stop = () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    audio.current?.pause();
+    setPlaying(null);
+  };
+
+  const play = async (id, text, language) => {
+    if (!text) return;
+    setError({ id: null, message: '' });
+    if (playing === id) return stop();
+    stop();
+    const voice = voiceFor(voices, language.speech);
+    if (voice) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = voice;
+      u.lang = language.speech;
+      u.rate = 0.85;
+      u.onend = () => setPlaying(null);
+      u.onerror = () => setPlaying(null);
+      setPlaying(id);
+      window.speechSynthesis.speak(u);
+      return undefined;
+    }
+    if (!online) {
+      setError({ id, message: `Your device has no ${language.name} voice, and the online voice isn’t switched on yet.` });
+      return undefined;
+    }
+    const key = `${language.code}|${text}`;
+    try {
+      let url = urls.current.get(key);
+      if (!url) {
+        setBusy(id);
+        url = URL.createObjectURL(await api.speak(language.code, text.replace(/…/g, ' ').trim()));
+        urls.current.set(key, url);
+      }
+      const a = new Audio(url);
+      audio.current = a;
+      a.onended = () => setPlaying(null);
+      setPlaying(id);
+      await a.play();
+    } catch (e) {
+      setPlaying(null);
+      setError({ id, message: e.name === 'NotAllowedError' ? 'Your browser blocked the sound. Tap the speaker again.' : e.message || 'The sound didn’t play. Please try again.' });
+    } finally {
+      setBusy(null);
+    }
+    return undefined;
+  };
+
+  return { play, busy, playing, error };
+}
+
+/** The speaker button used everywhere on the page. */
+function SpeakButton({ speaker, id, text, language, label, canPlay, className = 'size-10' }) {
+  const isBusy = speaker.busy === id;
+  const isPlaying = speaker.playing === id;
+  return (
+    <button
+      type="button"
+      onClick={() => speaker.play(id, text, language)}
+      disabled={!canPlay || isBusy}
+      className={`grid ${className} place-items-center hover:bg-sand-100 disabled:opacity-30 dark:hover:bg-ink-800 ${isPlaying ? 'text-marigold-600 dark:text-marigold-300' : ''}`}
+      aria-label={isPlaying ? 'Stop' : label}
+      title={isPlaying ? 'Stop' : 'Play'}
+    >
+      {isBusy ? <Spinner className="size-4" /> : isPlaying ? <Square className="size-4" /> : <Volume2 className="size-5" />}
+    </button>
+  );
 }
 
 function useCopy() {
@@ -54,36 +130,105 @@ function useCopy() {
   return [copied, copy];
 }
 
-const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
+const canRecord = typeof window !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia) && typeof window.MediaRecorder !== 'undefined';
+const MAX_SECONDS = 15;
 
-/** Voice typing with the browser's own speech service. */
-function useListen(onText) {
-  const [listening, setListening] = useState(false);
+/** Turns a recording into 16 kHz mono WAV, base64, which the server's speech service accepts from every browser. */
+async function toWavBase64(blob) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  const rate = 16000;
+  const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * rate), rate);
+  const src = offline.createBufferSource();
+  src.buffer = decoded;
+  src.connect(offline.destination);
+  src.start();
+  const samples = (await offline.startRendering()).getChannelData(0);
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i += 1) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, samples[i])) * 0x7fff, true);
+  let bin = '';
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+/**
+ * Microphone: asks the browser for permission, records up to 15 seconds, and has the server write down the words.
+ * state: 'idle' | 'asking' | 'recording' | 'writing'.
+ */
+function useMicrophone(onText) {
+  const [state, setState] = useState('idle');
+  const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState('');
   const rec = useRef(null);
-  const start = (speech) => {
-    if (!Recognition) return;
-    setError('');
-    const r = new Recognition();
-    r.lang = speech;
-    r.interimResults = true;
-    r.maxAlternatives = 1;
-    r.onresult = (e) => onText(Array.from(e.results).map((x) => x[0].transcript).join(' '));
-    r.onerror = (e) =>
-      setError(
-        e.error === 'not-allowed' ? 'Microphone permission was not given.'
-          : e.error === 'language-not-supported' ? 'Your browser can’t listen in this language yet. Please type instead.'
-            : e.error === 'no-speech' ? 'I didn’t hear anything. Try again closer to the phone.'
-              : 'Voice typing stopped. Please try again or type instead.'
-      );
-    r.onend = () => setListening(false);
-    rec.current = r;
-    setListening(true);
-    r.start();
+  const timer = useRef(null);
+
+  const cleanup = () => {
+    clearInterval(timer.current);
+    rec.current?.stream.getTracks().forEach((t) => t.stop());
   };
-  const stop = () => rec.current?.stop();
-  useEffect(() => () => rec.current?.abort(), []);
-  return { supported: Boolean(Recognition), listening, error, start, stop };
+  useEffect(() => () => {
+    cleanup();
+    if (rec.current?.state === 'recording') rec.current.stop();
+  }, []);
+
+  const start = async (language) => {
+    setError('');
+    setState('asking');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    } catch (e) {
+      setState('idle');
+      setError(
+        e.name === 'NotAllowedError' || e.name === 'SecurityError'
+          ? 'The microphone is blocked for this site. Click the lock or settings icon next to the web address, allow Microphone, then tap the microphone again.'
+          : e.name === 'NotFoundError' ? 'No microphone was found on this device.'
+            : e.name === 'NotReadableError' ? 'Another app is using the microphone. Close it and try again.'
+              : 'The microphone could not start. Please type instead.'
+      );
+      return;
+    }
+    const chunks = [];
+    const r = new MediaRecorder(stream);
+    rec.current = r;
+    r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    r.onstop = async () => {
+      cleanup();
+      if (!chunks.length) return setState('idle');
+      setState('writing');
+      try {
+        const audio = await toWavBase64(new Blob(chunks, { type: r.mimeType }));
+        const { text } = await api.transcribe({ audio, lang: language.code });
+        if (text) onText(text);
+        else setError('I didn’t hear any words. Try again a little closer to the microphone.');
+      } catch (e) {
+        setError(e.message || 'I couldn’t write down what you said. Please try again or type instead.');
+      } finally {
+        setState('idle');
+      }
+      return undefined;
+    };
+    r.start();
+    setSeconds(0);
+    setState('recording');
+    const began = Date.now();
+    timer.current = setInterval(() => {
+      const s = Math.floor((Date.now() - began) / 1000);
+      setSeconds(s);
+      if (s >= MAX_SECONDS && r.state === 'recording') r.stop();
+    }, 250);
+  };
+  const stop = () => rec.current?.state === 'recording' && rec.current.stop();
+
+  return { supported: canRecord, state, seconds, error, start, stop };
 }
 
 function useEscape(active, onClose) {
@@ -171,14 +316,13 @@ function WordTable({ words, rtl, lang }) {
   );
 }
 
-function Translator({ language, available, voices, onShow }) {
+function Translator({ language, available, speech, speaker, voices, onShow }) {
   const [toEnglish, setToEnglish] = useState(false);
   const [text, setText] = useState('');
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [copied, copy] = useCopy();
-  const listen = useListen(setText);
   const from = toEnglish ? language : ENGLISH;
   const to = toEnglish ? ENGLISH : language;
 
@@ -202,7 +346,13 @@ function Translator({ language, available, voices, onShow }) {
     }
   };
 
-  const outVoice = voiceFor(voices, to.speech);
+  const mic = useMicrophone((heard) => {
+    setText(heard);
+    run(heard);
+  });
+  const micOn = speech && mic.supported;
+  const listening = mic.state === 'recording';
+  const canPlay = Boolean(voiceFor(voices, to.speech)) || speech;
 
   return (
     <section className="card mt-8 p-5 sm:p-6" aria-labelledby="translator-title">
@@ -237,15 +387,16 @@ function Translator({ language, available, voices, onShow }) {
             placeholder={toEnglish ? `Type or paste ${language.name} here, in its script or in English letters` : 'For example: Is there a vegetarian restaurant near here?'}
             className="input min-h-20 resize-y pr-12 text-lg"
           />
-          {listen.supported && (
+          {micOn && (
             <button
               type="button"
-              onClick={() => (listen.listening ? listen.stop() : listen.start(from.speech))}
-              className={`absolute top-2 right-2 grid size-9 place-items-center ${listen.listening ? 'bg-marigold-500 text-white' : 'hover:bg-sand-100 dark:hover:bg-ink-800'}`}
-              aria-label={listen.listening ? 'Stop listening' : `Speak in ${from.name}`}
-              title={listen.listening ? 'Stop listening' : `Speak in ${from.name}`}
+              onClick={() => (listening ? mic.stop() : mic.start(from))}
+              disabled={mic.state === 'asking' || mic.state === 'writing' || busy}
+              className={`absolute top-2 right-2 grid size-9 place-items-center ${listening ? 'animate-pulse bg-red-600 text-white' : 'hover:bg-sand-100 disabled:opacity-40 dark:hover:bg-ink-800'}`}
+              aria-label={listening ? 'Stop recording' : `Speak in ${from.name}`}
+              title={listening ? 'Stop recording' : `Speak in ${from.name}`}
             >
-              {listen.listening ? <MicOff className="size-5" /> : <Mic className="size-5" />}
+              {mic.state === 'writing' || mic.state === 'asking' ? <Spinner className="size-4" /> : listening ? <Square className="size-4" /> : <Mic className="size-5" />}
             </button>
           )}
         </div>
@@ -257,8 +408,17 @@ function Translator({ language, available, voices, onShow }) {
             <button key={q} type="button" className="chip text-xs" disabled={busy} onClick={() => { setText(q); run(q); }}>{q}</button>
           ))}
         </div>
-        {listen.error && <p className="mt-2 text-sm text-marigold-700 dark:text-marigold-300">{listen.error}</p>}
-        {listen.supported && <p className="mt-2 text-xs text-ink-400">The microphone uses your browser’s own voice typing service, which may not know every language.</p>}
+        {mic.state === 'asking' && <p className="mt-2 text-sm text-ink-600 dark:text-ink-300" aria-live="polite">Your browser will ask to use the microphone. Choose Allow.</p>}
+        {listening && (
+          <p className="mt-2 flex items-center gap-2 text-sm text-red-700 dark:text-red-300" aria-live="polite">
+            <span className="size-2 animate-pulse rounded-full bg-red-600" /> Listening in {from.name}… {mic.seconds}s of {MAX_SECONDS}. Tap the square to finish.
+          </p>
+        )}
+        {mic.state === 'writing' && <p className="mt-2 flex items-center gap-2 text-sm text-ink-600 dark:text-ink-300" aria-live="polite"><Spinner className="size-4" /> Writing down what you said…</p>}
+        {mic.error && <p className="mt-2 text-sm text-marigold-700 dark:text-marigold-300">{mic.error}</p>}
+        {micOn && mic.state === 'idle' && !mic.error && (
+          <p className="mt-2 text-xs text-ink-400">Tap the microphone and speak {from.name}. The first time, your browser asks for permission. Your recording goes to Google’s Gemini to write it down and isn’t kept.</p>
+        )}
       </form>
 
       {error && <Alert type="error" className="mt-4">{error}</Alert>}
@@ -279,9 +439,7 @@ function Translator({ language, available, voices, onShow }) {
               )}
             </div>
             <div className="flex shrink-0 gap-1">
-              <button type="button" onClick={() => speakWith(outVoice, to.speech, result.translation)} disabled={!outVoice} className="grid size-10 place-items-center hover:bg-sand-100 disabled:opacity-30 dark:hover:bg-ink-800" aria-label="Play translation">
-                <Volume2 className="size-5" />
-              </button>
+              <SpeakButton speaker={speaker} id="translation" text={result.translation} language={to} label="Play translation" canPlay={canPlay} />
               <button type="button" onClick={() => copy('t', result.translation)} className="grid size-10 place-items-center hover:bg-sand-100 dark:hover:bg-ink-800" aria-label="Copy translation">
                 {copied === 't' ? <Check className="size-5 text-emerald-600" /> : <Copy className="size-4" />}
               </button>
@@ -292,6 +450,7 @@ function Translator({ language, available, voices, onShow }) {
               )}
             </div>
           </div>
+          {speaker.error.id === 'translation' && <p className="mt-2 text-sm text-marigold-700 dark:text-marigold-300">{speaker.error.message}</p>}
           <WordTable words={result.words} rtl={language.rtl} lang={language.code} />
           {result.note && <p className="mt-4 border-l-2 border-marigold-500 pl-3 text-sm text-ink-700 dark:text-ink-200">{result.note}</p>}
           <p className="mt-4 text-xs text-ink-400">
@@ -360,6 +519,7 @@ export default function PhrasesPage() {
 
   const language = data?.languages.find((l) => l.code === lang);
   const voice = language && voiceFor(voices, language.speech);
+  const speaker = useSpeaker(voices, Boolean(data?.speech));
 
   const shownLanguages = useMemo(() => {
     if (!data) return [];
@@ -443,9 +603,15 @@ export default function PhrasesPage() {
             {language.level === 'starter' && !language.draft && (
               <p className="mt-3 text-sm text-ink-500">A starter set of the most useful words. Use the translator below for anything else.</p>
             )}
-            {!voice && <p className="mt-2 text-sm text-ink-500">Your browser doesn’t have a {language.name} voice installed, so audio is off. The pronunciation guide works everywhere.</p>}
+            {!voice && (
+              <p className="mt-2 text-sm text-ink-500">
+                {data.speech
+                  ? `Your device has no ${language.name} voice, so the speaker buttons use ANVORA’s online voice. It takes a second the first time.`
+                  : `Your device has no ${language.name} voice, so sound is off. The pronunciation guide works everywhere.`}
+              </p>
+            )}
 
-            <Translator language={language} available={data.translator} voices={voices} onShow={setShow} />
+            <Translator language={language} available={data.translator} speech={Boolean(data.speech)} speaker={speaker} voices={voices} onShow={setShow} />
 
             <section className="mt-10" aria-labelledby="phrasebook-title">
               <div className="flex flex-wrap items-end justify-between gap-3">
@@ -470,6 +636,8 @@ export default function PhrasesPage() {
                 </p>
               )}
 
+              {speaker.error.message && speaker.error.id !== 'translation' && <p className="mt-3 text-sm text-marigold-700 dark:text-marigold-300" aria-live="polite">{speaker.error.message}</p>}
+
               {phrases.length === 0 && (
                 <p className="mt-6 text-ink-500">No {language.name} phrase matches “{query}”. Try the translator above for anything else.</p>
               )}
@@ -487,9 +655,7 @@ export default function PhrasesPage() {
                           <p className="font-display text-lg text-marigold-600 italic dark:text-marigold-300">{roman}</p>
                         </div>
                         <div className="grid shrink-0 grid-cols-2 gap-1 opacity-70 transition-opacity group-hover:opacity-100 sm:flex">
-                          <button type="button" onClick={() => speakWith(voice, language.speech, script)} disabled={!voice} className="grid size-9 place-items-center hover:bg-sand-100 disabled:opacity-30 dark:hover:bg-ink-800" aria-label={`Play “${english}” in ${language.name}`} title="Play">
-                            <Volume2 className="size-5" />
-                          </button>
+                          <SpeakButton speaker={speaker} id={key} text={script} language={language} label={`Play “${english}” in ${language.name}`} canPlay={Boolean(voice) || Boolean(data.speech)} className="size-9" />
                           <button type="button" onClick={() => copy(key, script)} className="grid size-9 place-items-center hover:bg-sand-100 dark:hover:bg-ink-800" aria-label="Copy" title="Copy">
                             {copied === key ? <Check className="size-5 text-emerald-600" /> : <Copy className="size-4" />}
                           </button>

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import { rateLimit } from 'express-rate-limit';
-import { getPlaces, getWeather, getSafety, getPhrases, translatePhrase, estimateBudget } from '../controllers/guideController.js';
+import { getPlaces, getWeather, getSafety, getPhrases, translatePhrase, speakPhrase, transcribeSpeech, estimateBudget } from '../controllers/guideController.js';
 import { TRANSLATE_CODES } from '../services/translator.js';
 import { chat, chatStatus, sendContact } from '../controllers/miscController.js';
 import { optionalAuth } from '../middleware/auth.js';
@@ -42,6 +42,32 @@ router.post(
   body('to').custom((to, { req }) => to !== req.body.from).withMessage('Choose two different languages.'),
   validate,
   translatePhrase
+);
+router.get(
+  '/phrases/speak',
+  limiter(30, 'You are playing sounds very quickly. Please wait a minute.'),
+  rateLimit({
+    windowMs: 24 * 60 * 60_000,
+    limit: env.nodeEnv === 'test' ? 10_000 : 300,
+    message: { success: false, message: 'You have reached today’s limit for reading aloud. The pronunciation guide still works.' },
+  }),
+  query('text').isString().trim().isLength({ min: 1, max: 300 }).withMessage('Text to read aloud must be 1–300 characters.'),
+  query('lang').isIn(TRANSLATE_CODES).withMessage('Choose a language.'),
+  validate,
+  speakPhrase
+);
+router.post(
+  '/phrases/transcribe',
+  limiter(10, 'You are using the microphone very quickly. Please wait a minute.'),
+  rateLimit({
+    windowMs: 24 * 60 * 60_000,
+    limit: env.nodeEnv === 'test' ? 10_000 : 60,
+    message: { success: false, message: 'You have reached today’s microphone limit. Please type instead.' },
+  }),
+  body('audio').isString().isLength({ min: 100, max: 900_000 }).matches(/^[A-Za-z0-9+/=]+$/).withMessage('The recording was empty or too long. Please keep it under 15 seconds.'),
+  body('lang').isIn(TRANSLATE_CODES).withMessage('Choose a language.'),
+  validate,
+  transcribeSpeech
 );
 
 router.post(

@@ -7,6 +7,7 @@ import { estimateTripCost, suggestStyle, nightlyRoomEstimates, averageEntryFee }
 import { HELPLINES, GENERAL_TIPS, DESTINATION_SAFETY } from '../data/safety.js';
 import { LANGUAGES, PHRASE_KEYS, CATEGORIES, DESTINATION_LANGUAGES, DESTINATION_LANGUAGE_NOTES } from '../data/phrases.js';
 import { translate, translatorAvailable } from '../services/translator.js';
+import { speak, transcribe, speechAvailable } from '../services/speech.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 
 const OSM_ATTRIBUTION = 'Place data © OpenStreetMap contributors (ODbL)';
@@ -110,6 +111,7 @@ export const getPhrases = asyncHandler(async (req, res) => {
     recommended: preferred,
     note: (slug && DESTINATION_LANGUAGE_NOTES[slug]) || null,
     translator: translatorAvailable(),
+    speech: speechAvailable(),
   });
 });
 
@@ -118,6 +120,21 @@ export const translatePhrase = asyncHandler(async (req, res) => {
   const { text, from, to } = req.body;
   const result = await translate({ text: text.trim(), from, to });
   res.json({ success: true, from, to, ...result });
+});
+
+/** GET /api/phrases/speak?lang=te&text=… — WAV audio of the text read aloud. Same text, same audio, so the CDN keeps it. */
+export const speakPhrase = asyncHandler(async (req, res) => {
+  const wav = await speak({ text: req.query.text.trim(), lang: req.query.lang });
+  res.set('Content-Type', 'audio/wav');
+  res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  res.set('Cache-Control', 'public, max-age=86400, s-maxage=2592000');
+  res.send(wav);
+});
+
+/** POST /api/phrases/transcribe — { audio: base64 WAV, lang } → { text } written in that language's script. */
+export const transcribeSpeech = asyncHandler(async (req, res) => {
+  const text = await transcribe({ audio: req.body.audio, lang: req.body.lang });
+  res.json({ success: true, text });
 });
 
 /** POST /api/budget/estimate — cost breakdown for all three travel styles. */

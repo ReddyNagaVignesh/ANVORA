@@ -42,6 +42,8 @@ export const env = {
     // The travel assistant chat uses free AI services when their keys are set, whatever AI_PROVIDER is.
     // GEMINI_API_KEY alone does not switch the trip planner to Gemini; that still needs AI_PROVIDER=gemini.
     geminiChatModel: process.env.GEMINI_CHAT_MODEL || 'gemini-3.1-flash-lite',
+    // Read-aloud for the language assistant when the visitor's browser has no voice for a language (free tier).
+    geminiTtsModel: process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-lite-tts',
     geminiBaseUrl: (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/+$/, ''),
     groqKey: (process.env.GROQ_API_KEY || '').trim(),
     groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',

@@ -27,7 +27,7 @@ const SECTIONS = [
     title: 'The AI planner, assistant and translator',
     points: [
       'When you plan a trip, chat with the assistant or use the language translator, we send your trip details, your chat messages or the text to translate to an AI service to write the answer. Today that is Google’s Gemini, and Groq if it is switched on. We don’t send your name or email address with them.',
-      'Voice typing on the language page uses your browser’s own speech service (in Chrome, that is Google’s), not ours, and only while you press the microphone.',
+      'On the language page, when you use the microphone, your short recording is sent to Google’s Gemini to write down what you said; we don’t keep it. When your device has no voice for a language, Gemini also makes the read-aloud sound for the text you play.',
       'Assistant chats aren’t saved on our servers. Your browser keeps them until you close the tab.',
     ],
   },
