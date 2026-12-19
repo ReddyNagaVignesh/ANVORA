@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Minus, Plus, ArrowUpDown, TrainFront, Bus, Bike, Car, ExternalLink, CheckCircle2, AlertTriangle, MapPin, Flag } from 'lucide-react';
+import { Minus, Plus, ArrowUpDown, TrainFront, Bus, Bike, Car, Plane, ExternalLink, CheckCircle2, AlertTriangle, MapPin, Flag } from 'lucide-react';
 import { PageHeader, Alert, Spinner } from '../components/ui.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { api } from '../services/api.js';
@@ -248,7 +248,7 @@ export default function BookingCounterPage() {
                     Totals for {groupLabel}, {legsNote}, including an auto to and from the station or bus stand.
                     {result.stay ? ` Also includes ${result.stay.days} day${result.stay.days > 1 ? 's' : ''} of stay, food and sightseeing in ${result.to.name}${result.stay.guideDestination ? '' : ' at average Indian prices'}.` : ''}
                   </p>
-                  <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  <div className={`mt-5 grid gap-4 sm:grid-cols-2 ${result.plans.length > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
                     {result.plans.map((p) => {
                       const st = p.status !== 'unknown' ? STATUS[p.status] : null;
                       return (
@@ -317,6 +317,34 @@ export default function BookingCounterPage() {
                   {result.trains.lastStretchByRoad.length > 0 && (
                     <Alert type="info" className="mt-3">{result.trains.lastStretchByRoad.join(' and ')} {result.trains.lastStretchByRoad.length > 1 ? 'have' : 'has'} no railway station, so the last stretch is by bus or cab.</Alert>
                   )}
+                </FareSection>
+              )}
+
+              {/* Flights */}
+              {result.flights && (
+                <FareSection
+                  icon={Plane}
+                  title="Flights"
+                  meta={`${result.flights.from.name} (${result.flights.from.code}) to ${result.flights.to.name} (${result.flights.to.code}), about ${hours(result.flights.flyHours)} in the air`}
+                  actions={result.flights.airlines.map(([n, u]) => <OutLink key={n} href={u}>{n}</OutLink>)}
+                >
+                  <FareTable
+                    head={['', 'Per person', `${groupLabel}, ${legsNote}`]}
+                    rows={[
+                      { key: 'ticket', name: 'Economy ticket', note: 'Taxes included. Lower figure: booked a few weeks ahead. Higher figure: busy dates or booked late.', cells: [money(result.flights.perPerson), money(result.flights.tickets)] },
+                      {
+                        key: 'cab',
+                        name: 'Cab to and from the airports',
+                        note: `About ${result.flights.from.roadKm} km to ${result.flights.from.code} and ${result.flights.to.roadKm} km from ${result.flights.to.code}${result.flights.cars > 1 ? `, ${result.flights.cars} cars` : ''}.`,
+                        cells: ['', money(result.flights.transfers)],
+                      },
+                      { key: 'total', name: 'Flight total', note: `About ${hours(result.flights.hours)} door to door, including check-in.`, cells: ['', money(result.flights.total)] },
+                    ]}
+                  />
+                  <p className="mt-2 text-xs text-ink-400">
+                    Airlines change prices all the time, so these come from published fares on similar routes, not a live search.
+                    {result.flights.direct ? '' : ' Between two smaller airports you may need to change flights at a big city, which costs more and takes longer.'} Last-minute and festival fares can be much higher.
+                  </p>
                 </FareSection>
               )}
 

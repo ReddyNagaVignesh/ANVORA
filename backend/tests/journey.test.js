@@ -78,11 +78,28 @@ test('return trips double the tickets, and a budget is compared', () => {
   assert.ok(two.plans.every((p) => ['within', 'tight', 'over'].includes(p.status)));
 });
 
-test('islands are explained instead of priced', () => {
+test('islands are reached by flight only', () => {
   const r = jp.planJourney({ from: 'chennai', to: 'andaman', travellers: 1 });
   assert.equal(r.island, true);
-  assert.equal(r.options.length, 0);
-  assert.match(r.tips[0], /flight or ship/);
+  assert.equal(r.trains, null);
+  assert.equal(r.flights.to.code, 'IXZ');
+  assert.deepEqual(r.options.map((o) => o.mode), ['flight']);
+  assert.match(r.tips[0], /by flight/);
+});
+
+test('flights use the nearest airports, include airport cabs and are skipped on short trips', () => {
+  const r = jp.planJourney({ from: 'guntur', to: 'delhi', travellers: 2, returnTrip: true });
+  assert.equal(r.flights.from.code, 'VGA');
+  assert.equal(r.flights.to.code, 'DEL');
+  const f = r.flights;
+  assert.deepEqual(f.tickets, { low: f.perPerson.low * 4, high: f.perPerson.high * 4 });
+  assert.equal(f.total.low, f.tickets.low + f.transfers.low);
+  assert.ok(r.options.some((o) => o.mode === 'flight'));
+  assert.equal(r.plans.find((p) => p.key === 'fastest').option, 'flight');
+  // Fares match the published route samples: Hyderabad–Delhi cheapest fares were ₹4,043–6,959.
+  const hydDel = jp.flightFare(1265);
+  assert.ok(hydDel.low >= 4000 && hydDel.low <= 5000 && hydDel.high >= 6900 && hydDel.high <= 9500, JSON.stringify(hydDel));
+  assert.equal(jp.planJourney({ from: 'guntur', to: 'tenali', travellers: 1 }).flights, null);
 });
 
 test('GET /journey/places lists guide destinations and towns', async () => {

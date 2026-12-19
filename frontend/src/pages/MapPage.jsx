@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Home, Maximize2, MapPin } from 'lucide-react';
+import { Home, Maximize2, MapPin, LocateFixed, LocateOff } from 'lucide-react';
 import { PageHeader, Alert, Spinner } from '../components/ui.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { api } from '../services/api.js';
@@ -22,6 +22,19 @@ const CATEGORY_COLORS = {
 };
 const colorFor = (categories = []) => CATEGORY_COLORS[categories[0]] || '#0f766e';
 const INDIA_BOUNDS = [[6.5, 68], [35.5, 97.5]];
+
+/** Straight-line distance in km. */
+function kmBetween(lat1, lng1, lat2, lng2) {
+  const r = (d) => (d * Math.PI) / 180;
+  const h = Math.sin(r(lat2 - lat1) / 2) ** 2 + Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lng2 - lng1) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+const LOCATION_ERRORS = {
+  1: 'Location is turned off for this site. Allow it in your browser’s site settings, then try again.',
+  2: 'Your device couldn’t find your location just now. Check that location is on, then try again.',
+  3: 'Finding your location took too long. Please try again.',
+};
 
 /** Builds popup content with DOM APIs (no HTML strings), so place data can never inject markup. */
 function popupContent(p, onPlan) {
@@ -61,6 +74,10 @@ export default function MapPage() {
   const [category, setCategory] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // Your own position: read by the browser after you allow it, kept on this device, never sent to our server.
+  const youRef = useRef(null);
+  const watchRef = useRef(null);
+  const [you, setYou] = useState({ status: 'off', message: '', lat: null, lng: null, accuracy: null });
 
   useEffect(() => {
     api.map.config().then((d) => setConfig(d.map)).catch((e) => setError(e.message));
@@ -97,11 +114,13 @@ export default function MapPage() {
       .addTo(map);
 
     layerRef.current = L.layerGroup().addTo(map);
+    youRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
     return () => {
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      youRef.current = null;
     };
   }, [config]);
 
@@ -122,6 +141,67 @@ export default function MapPage() {
       markersRef.current[p.slug] = marker;
     }
   }, [places, config, navigate]);
+
+  // Stop following your location when you leave the page.
+  useEffect(() => () => {
+    if (watchRef.current != null) navigator.geolocation?.clearWatch(watchRef.current);
+  }, []);
+
+  // Draw the blue dot and its accuracy circle whenever your position changes.
+  useEffect(() => {
+    const layer = youRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+    if (you.lat == null) return;
+    L.circle([you.lat, you.lng], { radius: you.accuracy || 0, color: '#2563eb', weight: 1, fillColor: '#3b82f6', fillOpacity: 0.12, interactive: false }).addTo(layer);
+    L.circleMarker([you.lat, you.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+      .bindTooltip('You are here', { direction: 'top', offset: [0, -8] })
+      .addTo(layer);
+  }, [you.lat, you.lng, you.accuracy, config]);
+
+  const stopLocating = () => {
+    if (watchRef.current != null) navigator.geolocation?.clearWatch(watchRef.current);
+    watchRef.current = null;
+    setYou({ status: 'off', message: '', lat: null, lng: null, accuracy: null });
+  };
+
+  const locateMe = () => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setYou((y) => ({ ...y, status: 'error', message: 'This browser can’t share your location with the map.' }));
+      return;
+    }
+    if (watchRef.current != null) navigator.geolocation.clearWatch(watchRef.current);
+    setYou((y) => ({ ...y, status: 'finding', message: '' }));
+    let first = true;
+    watchRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+        setYou({ status: 'on', message: '', lat, lng, accuracy });
+        if (first) {
+          first = false;
+          mapRef.current?.flyTo([lat, lng], accuracy > 5000 ? 10 : 14, { duration: 1.2 });
+        }
+      },
+      (err) => {
+        if (watchRef.current != null) navigator.geolocation.clearWatch(watchRef.current);
+        watchRef.current = null;
+        setYou({ status: 'error', message: LOCATION_ERRORS[err.code] || 'Your location isn’t available right now.', lat: null, lng: null, accuracy: null });
+      },
+      { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 }
+    );
+  };
+
+  const recenter = () => you.lat != null && mapRef.current?.flyTo([you.lat, you.lng], Math.max(mapRef.current.getZoom(), 14), { duration: 1 });
+
+  // The closest guide destination to you, among the places on the map.
+  let nearest = null;
+  if (you.lat != null) {
+    for (const f of places) {
+      const [lng, lat] = f.geometry.coordinates;
+      const km = kmBetween(you.lat, you.lng, lat, lng);
+      if (!nearest || km < nearest.km) nearest = { f, km };
+    }
+  }
 
   const flyHome = () => {
     const { home } = config;
@@ -154,6 +234,20 @@ export default function MapPage() {
         </div>
 
         {error && <Alert type="error" className="mt-6">{error}</Alert>}
+        {you.status === 'error' && <Alert type="warning" className="mt-6">{you.message}</Alert>}
+        {you.status === 'on' && (
+          <Alert type="info" className="mt-6">
+            The blue dot is you{you.accuracy ? `, accurate to about ${you.accuracy >= 1000 ? `${(you.accuracy / 1000).toFixed(1)} km` : `${Math.round(you.accuracy)} m`}` : ''}. It moves as you move.
+            {nearest && (
+              <>
+                {' '}The closest place on our map is{' '}
+                <button type="button" onClick={() => focusPlace(nearest.f)} className="link-draw font-medium">{nearest.f.properties.name}</button>
+                , about {nearest.km < 10 ? nearest.km.toFixed(1) : Math.round(nearest.km)} km away in a straight line.
+              </>
+            )}
+            {' '}Your location stays on this device and isn’t sent to ANVORA.
+          </Alert>
+        )}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px]">
           <div className="card relative isolate overflow-hidden p-0">
@@ -166,6 +260,20 @@ export default function MapPage() {
                 <button type="button" onClick={showIndia} className="btn-outline bg-white px-3 py-2 text-sm shadow-lift dark:bg-ink-900">
                   <Maximize2 className="size-4" /> All India
                 </button>
+                {you.status === 'on' || you.status === 'finding' ? (
+                  <>
+                    <button type="button" onClick={recenter} disabled={you.status !== 'on'} className="btn-outline bg-white px-3 py-2 text-sm shadow-lift dark:bg-ink-900">
+                      <LocateFixed className="size-4" /> {you.status === 'on' ? 'Where I am' : 'Finding you…'}
+                    </button>
+                    <button type="button" onClick={stopLocating} className="btn-outline bg-white px-3 py-2 text-sm shadow-lift dark:bg-ink-900">
+                      <LocateOff className="size-4" /> Stop
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" onClick={locateMe} className="btn-outline bg-white px-3 py-2 text-sm shadow-lift dark:bg-ink-900">
+                    <LocateFixed className="size-4" /> Show my location
+                  </button>
+                )}
               </div>
             )}
             {(loading || !config) && !error && (

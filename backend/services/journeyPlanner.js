@@ -5,6 +5,7 @@
 // official sites, which the page links to.
 import { destinations } from '../data/destinations.js';
 import { TOWNS, NO_RAIL, ISLANDS } from '../data/journeyPlaces.js';
+import { AIRPORTS } from '../data/airports.js';
 import { estimateTripCost } from './budgetEstimator.js';
 
 // ---------- Sources ----------
@@ -45,6 +46,14 @@ export const SOURCES = {
   surge: {
     label: 'Motor Vehicle Aggregator Guidelines 2025: app fares may go up to 2 times the base fare at peak times',
     url: 'https://www.outlookbusiness.com/explainers/surge-pricing-explained-why-your-ola-uber-or-rapido-ride-might-cost-twice-as-much',
+  },
+  airTariff: {
+    label: 'Air India domestic fare tariff, 14 December 2026 (base fares by route, before taxes and fees)',
+    url: 'https://www.airindia.com/content/dam/air-india/pdfs/tariff/TARIFF-SHEET-AS-ON-14Dec26.pdf',
+  },
+  airFares: {
+    label: 'Cheapest one-way fares seen on 17 domestic routes in 2025–26, for example Hyderabad–Vijayawada ₹2,351–3,009 and Hyderabad–Delhi ₹4,043–6,959 (The South First, December 2026)',
+    url: 'https://thesouthfirst.com/beyond-south/this-is-awful-airfares-on-major-domestic-routes-jump-up-to-281-in-2026/',
   },
   outstation: {
     label: 'Outstation cab rates 2026: hatchback ₹9–12, sedan ₹10–17, Innova ₹18–22 per km; driver ₹300–400 a day; tolls and state tax extra (CabBazar, July 2026)',
@@ -205,6 +214,39 @@ export function outstationFare(cab, roadKm, { returnTrip = false } = {}) {
   return { low: round10(part(0)), high: round10(part(1)), billedKm: Math.round(billedKm), days };
 }
 
+// ---------- Flights ----------
+
+// Economy one-way fare per person, all taxes in. Low: the cheapest fares when booked a few weeks ahead.
+// High: the cheapest fare on busy dates or closer to the day. Fitted to the route fares in SOURCES.airFares;
+// last-minute and festival fares can be far higher (Air India's own tariff allows much more).
+export const AIR_FARE = { low: [2000, 2.0], high: [3000, 4.5] };
+const round100 = (n) => Math.round(n / 100) * 100;
+export function flightFare(airKm) {
+  return {
+    low: round100(AIR_FARE.low[0] + AIR_FARE.low[1] * airKm),
+    high: round100(AIR_FARE.high[0] + AIR_FARE.high[1] * airKm),
+  };
+}
+export const MIN_FLIGHT_KM = 200;
+const AIRPORT_CHECK_IN_HOURS = 2; // reach 1.5 h early, and time to collect bags at the other end
+const AIR_SPEED = 700;
+
+export function nearestAirport(place) {
+  let best = null;
+  for (const ap of AIRPORTS) {
+    const km = distanceKm(place.lat, place.lng, ap.lat, ap.lng);
+    if (!best || km < best.km) best = { ...ap, km };
+  }
+  return { code: best.code, name: best.name, hub: best.hub, lat: best.lat, lng: best.lng, roadKm: Math.max(1, Math.round(best.km * ROAD_FACTOR)) };
+}
+
+/** Cab fare for one car between a place and its airport: city rates near town, outstation rates further out. */
+function airportCab(roadKm) {
+  if (roadKm <= CITY_RIDE_MAX_KM) return cityRideFare(CITY_RIDES.find((r) => r.code === 'cab'), roadKm);
+  const f = outstationFare(OUTSTATION_CABS.find((c) => c.code === 'sedan'), roadKm);
+  return { low: f.low, high: f.high };
+}
+
 // ---------- Times ----------
 
 // Average speeds in km/h, stops included. Short trips between nearby towns run through town traffic,
@@ -266,6 +308,7 @@ export function planJourney({ from, to, travellers = 1, returnTrip = false, budg
     buses: null,
     cityRides: null,
     outstation: null,
+    flights: null,
     options: [],
     plans: [],
     journeySteps: [],
@@ -273,9 +316,51 @@ export function planJourney({ from, to, travellers = 1, returnTrip = false, budg
     sources: [],
   };
 
+  // Flights, between each place's nearest airport.
+  const apA = nearestAirport(a);
+  const apB = nearestAirport(b);
+  const airKm = Math.round(distanceKm(apA.lat, apA.lng, apB.lat, apB.lng));
+  if (apA.code !== apB.code && airKm >= MIN_FLIGHT_KM) {
+    const each = flightFare(airKm);
+    const flyHours = airKm / AIR_SPEED + 0.4;
+    const cars = vehiclesFor(4, travellers);
+    const toAirport = airportCab(apA.roadKm);
+    const fromAirport = airportCab(apB.roadKm);
+    const transfers = { low: (toAirport.low + fromAirport.low) * cars * legs, high: (toAirport.high + fromAirport.high) * cars * legs };
+    const hours = hoursFor('cab', apA.roadKm) + AIRPORT_CHECK_IN_HOURS + flyHours + hoursFor('cab', apB.roadKm);
+    result.flights = {
+      km: airKm,
+      from: apA,
+      to: apB,
+      flyHours,
+      hours,
+      direct: apA.hub || apB.hub,
+      perPerson: each,
+      tickets: range(each, travellers * legs),
+      transfers,
+      cars,
+      total: { low: each.low * travellers * legs + transfers.low, high: each.high * travellers * legs + transfers.high },
+      airlines: [
+        ['IndiGo', 'https://www.goindigo.in/'],
+        ['Air India', 'https://www.airindia.com/'],
+        ['Air India Express', 'https://www.airindiaexpress.com/'],
+        ['Akasa Air', 'https://www.akasaair.com/'],
+        ['SpiceJet', 'https://www.spicejet.com/'],
+      ],
+    };
+    result.sources.push(SOURCES.airTariff, SOURCES.airFares);
+  }
+
   if (island) {
     const which = a.island ? a : b;
-    result.tips.push(`${which.name} has no road or rail link to the mainland. You reach it by flight or ship, which this counter does not price yet.`);
+    result.tips.push(`${which.name} has no road or rail link to the mainland. You reach it by flight${result.flights ? '' : ' or ship'}; ships are not priced here.`);
+    if (result.flights) {
+      const f = result.flights;
+      result.options = [{ mode: 'flight', key: 'flight', label: `Flight, ${f.from.name} to ${f.to.name}`, hours: f.hours, travel: f.tickets, local: f.transfers, total: f.total, perPerson: { low: Math.round(f.total.low / travellers), high: Math.round(f.total.high / travellers) }, comfort: 5, doorToDoor: true }];
+      result.plans = buildPlans(result.options, { travellers, budget, stay: stayFor(b, days, travellers) });
+      if (days > 0) result.stay = { days, byStyle: stayFor(b, days, travellers), guideDestination: Boolean(destinations.find((d) => d.slug === b.id)) };
+      result.journeySteps = buildSteps(result, result.options);
+    }
     return result;
   }
 
@@ -357,6 +442,10 @@ export function planJourney({ from, to, travellers = 1, returnTrip = false, budg
   for (const c of result.outstation?.cabs || []) {
     opts.push({ mode: 'cab', key: `cab-${c.code}`, label: `Outstation cab, ${c.name}`, hours: result.outstation.hours, travel: c.total, local: { low: 0, high: 0 }, comfort: { hatchback: 3, sedan: 4, suv: 5 }[c.code], doorToDoor: true });
   }
+  if (result.flights) {
+    const f = result.flights;
+    opts.push({ mode: 'flight', key: 'flight', label: `Flight, ${f.from.name} to ${f.to.name}`, hours: f.hours, travel: f.tickets, local: f.transfers, comfort: 5, doorToDoor: true });
+  }
   for (const o of opts) {
     o.total = { low: o.travel.low + o.local.low, high: o.travel.high + o.local.high };
     o.perPerson = { low: Math.round(o.total.low / travellers), high: Math.round(o.total.high / travellers) };
@@ -365,22 +454,25 @@ export function planJourney({ from, to, travellers = 1, returnTrip = false, budg
   result.options = opts;
 
   // Stay and food at the destination, from the site's budget estimator, when days are given.
-  let stay = null;
-  if (days > 0) {
-    const dest = destinations.find((d) => d.slug === b.id);
-    stay = {};
-    for (const style of ['budget', 'standard', 'luxury']) {
-      const est = estimateTripCost({ destination: dest, days, travellers, travelStyle: style });
-      const br = est.breakdown;
-      stay[style] = br.accommodation + br.food + br.sightseeing;
-    }
-    result.stay = { days, byStyle: stay, guideDestination: Boolean(dest) };
-  }
+  const stay = stayFor(b, days, travellers);
+  if (stay) result.stay = { days, byStyle: stay, guideDestination: Boolean(destinations.find((d) => d.slug === b.id)) };
 
   result.plans = buildPlans(opts, { travellers, budget, stay });
   result.journeySteps = buildSteps(result, opts);
   result.tips = buildTips(result, { travellers });
   return result;
+}
+
+/** Stay, food and sightseeing at the destination for each travel style, from the site's budget estimator. */
+function stayFor(place, days, travellers) {
+  if (!(days > 0)) return null;
+  const dest = destinations.find((d) => d.slug === place.id);
+  const stay = {};
+  for (const style of ['budget', 'standard', 'luxury']) {
+    const br = estimateTripCost({ destination: dest, days, travellers, travelStyle: style }).breakdown;
+    stay[style] = br.accommodation + br.food + br.sightseeing;
+  }
+  return stay;
 }
 
 const brief = (p) => ({ id: p.id, name: p.name, state: p.state, guide: p.guide, noRail: p.noRail });
@@ -392,11 +484,13 @@ function buildPlans(opts, { travellers, budget, stay }) {
   // Best value: the cheapest option a step more comfortable than the saver, if the route has one.
   const valuePick = opts.find((o) => o.comfort > saver.comfort && o.comfort <= 4) || saver;
   const comfortPick = [...opts].sort((x, y) => y.comfort - x.comfort || mid(x.total) - mid(y.total))[0];
+  const fastest = [...opts].sort((x, y) => x.hours - y.hours || mid(x.total) - mid(y.total))[0];
 
   const picks = [
     ['saver', 'Saver', 'The lowest cost for your group.', saver, 'budget'],
     ['value', 'Best value', 'A step more comfortable for a little more.', valuePick, 'standard'],
     ['comfort', 'Comfort', 'The most comfortable way on this route.', comfortPick, 'luxury'],
+    ['fastest', 'Fastest', 'The quickest way, door to door.', fastest, 'standard'],
   ];
   const seen = new Set();
   return picks
@@ -437,7 +531,15 @@ function buildSteps(r, opts) {
   if (!best) return [];
   const steps = [];
   const fmtH = (h) => formatHours(h);
-  if (best.mode === 'train' || best.mode === 'bus') {
+  if (best.mode === 'flight') {
+    const f = r.flights;
+    steps.push({ title: `Leave ${r.from.name}`, detail: `A cab to ${f.from.name} airport (${f.from.code}), about ${f.from.roadKm} km. Reach 1 hour 30 minutes before the flight.` });
+    steps.push({ title: 'Fly', detail: `About ${fmtH(f.flyHours)} in the air for roughly ${f.km} km.${f.direct ? '' : ' Between two smaller airports you may need to change flights at a big city.'}` });
+    steps.push({
+      title: `Arrive in ${r.to.name}`,
+      detail: r.island ? `From ${f.to.name} airport (${f.to.code}), go on by cab or ferry to where you stay.` : `A cab from ${f.to.name} airport (${f.to.code}) to your stay, about ${f.to.roadKm} km.`,
+    });
+  } else if (best.mode === 'train' || best.mode === 'bus') {
     const hub = best.mode === 'train' ? 'railway station' : 'bus stand';
     steps.push({ title: `Leave ${r.from.name}`, detail: `Take an auto or bike taxi to the ${r.from.name} ${hub} (about ${localLegKm(r.distance.roadKm)} km). Reach 30 minutes before departure.` });
     if (best.mode === 'train' && r.trains.lastStretchByRoad.length) {
@@ -461,6 +563,7 @@ function buildTips(r, { travellers }) {
   }
   if (r.buses) tips.push('Bus fares go up on weekends and festival days. Government buses often give discounts to senior citizens and children.');
   if (r.cityRides) tips.push('Ride apps can charge up to twice their usual fare at busy times. Compare two apps before you book.');
+  if (r.flights) tips.push('Flight prices change by the hour. Booking 3 to 6 weeks ahead and avoiding festival dates usually gets the lower fares; checked-in bags can cost extra on the cheapest tickets.');
   if (r.outstation && travellers >= 3) tips.push(`With ${travellers} people, an outstation cab can cost about the same per person as AC train or bus seats, and it goes door to door.`);
   return tips;
 }
