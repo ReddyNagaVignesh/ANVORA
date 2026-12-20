@@ -13,6 +13,7 @@
   <url><loc>https://anvora-web-beta.vercel.app/hidden-gems</loc><priority>0.6</priority></url>
   <url><loc>https://anvora-web-beta.vercel.app/phrases</loc><priority>0.7</priority></url>
   <url><loc>https://anvora-web-beta.vercel.app/safety</loc><priority>0.6</priority></url>
+  <url><loc>https://anvora-web-beta.vercel.app/walkthrough</loc><priority>0.5</priority></url>
   <url><loc>https://anvora-web-beta.vercel.app/about</loc><priority>0.4</priority></url>
   <url><loc>https://anvora-web-beta.vercel.app/contact</loc><priority>0.3</priority></url>
   <url><loc>https://anvora-web-beta.vercel.app/privacy</loc><priority>0.3</priority></url>
