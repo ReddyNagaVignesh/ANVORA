@@ -27,6 +27,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.jsx'));
 const BookingCounterPage = lazy(() => import('./pages/BookingCounterPage.jsx'));
+const WalkthroughPage = lazy(() => import('./pages/WalkthroughPage.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const MODULE_PAGES = {
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
       { path: '/about', element: <AboutPage /> },
       { path: '/contact', element: <ContactPage /> },
       { path: '/privacy', element: <PrivacyPage /> },
+      { path: '/walkthrough', element: <WalkthroughPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

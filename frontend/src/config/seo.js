@@ -25,6 +25,7 @@ export const PAGES = [
   { path: '/hidden-gems', title: 'Hidden gems', description: 'Quieter viewpoints, waterfalls, ruins and gardens near Indian destinations, mapped by locals, away from the top-ten lists.', priority: '0.6' },
   { path: '/phrases', title: 'Language assistant', description: 'Travel phrases in all 22 of India’s scheduled languages, in their own scripts with easy pronunciation and English meanings, plus a translator.', priority: '0.7' },
   { path: '/safety', title: 'Travel safety', description: 'India’s emergency helplines, and real hospitals, police stations and pharmacies near where you’ll be.', priority: '0.6' },
+  { path: '/walkthrough', title: 'Walkthrough video', description: 'A two-minute video tour of ANVORA and the six everyday travel problems it solves for people exploring India.', priority: '0.5' },
   { path: '/about', title: 'About', description: 'ANVORA is a trip planner for India: plans, costs and local know-how, with every number traceable to where it came from.', priority: '0.4' },
   { path: '/contact', title: 'Contact', description: 'Questions, corrections or ideas for new destinations? Write to the ANVORA team.', priority: '0.3' },
   { path: '/privacy', title: 'Privacy policy', description: 'What ANVORA collects, why, and who else sees it, in plain words.', priority: '0.3' },
